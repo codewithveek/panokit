@@ -12,6 +12,8 @@ export default tseslint.config(
       'apps/demo/public/**',
       'apps/editor/public/vendor/**',
       'test-results/**',
+      '**/.next/**',
+      '**/next-env.d.ts',
       'playwright-report/**',
     ],
   },

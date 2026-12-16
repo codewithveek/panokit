@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Types, lint, unit tests, size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      # 100% for view maths and tile visibility; 90% for the core events, scheduler and tour checks.
+      - run: pnpm test:coverage
+      - run: pnpm size
+      # The React and Next.js examples compile, and Next renders the page with panokit on the server.
+      - run: pnpm build:examples
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+  cli:
+    name: CLI on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @panokit/cli build
+      - run: pnpm exec vitest run --project cli --project editor
+
+  e2e:
+    name: Browser tests (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Cache the test panoramas and the demo images
+        id: fixtures
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/demo/public/fixtures
+            apps/demo/public/tours/harbor-light
+          key: fixtures-${{ hashFiles('packages/cli/src/**', 'apps/demo/scripts/**', 'apps/demo/public/tours/harbor-light/tour.json') }}
+      - if: steps.fixtures.outputs.cache-hit != 'true'
+        run: pnpm fixtures
+      - run: node examples/copy-tour.mjs
+      - run: pnpm --filter @panokit/example-react build
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      # Includes the axe-core checks: no serious or critical issues.
+      - run: pnpm exec playwright test --trace off --project=${{ matrix.browser }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report
+          retention-days: 7
+
+  visual:
+    name: Visual tests (Chromium, SwiftShader)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Runs once the reviewed baselines are committed (docs/decisions/011-visual-baselines.md).
+      - id: baselines
+        run: if [ -d e2e/__screenshots__ ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.baselines.outputs.present == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.baselines.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.baselines.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile && pnpm build
+      - name: Cache the test panoramas
+        if: steps.baselines.outputs.present == 'true'
+        id: fixtures
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/demo/public/fixtures
+            apps/demo/public/tours/harbor-light
+          key: fixtures-${{ hashFiles('packages/cli/src/**', 'apps/demo/scripts/**', 'apps/demo/public/tours/harbor-light/tour.json') }}
+      - if: steps.baselines.outputs.present == 'true' && steps.fixtures.outputs.cache-hit != 'true'
+        run: pnpm fixtures
+      - if: steps.baselines.outputs.present == 'true'
+        run: pnpm exec playwright install --with-deps chromium && pnpm exec playwright test --trace off --project=visual
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: test-results
+          retention-days: 7

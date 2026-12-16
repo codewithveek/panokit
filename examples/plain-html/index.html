@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harbor Light Hotel · Panokit plain HTML example</title>
+    <!-- 1. Load the element. Pin the version you tested on your site, such as panokit@0.2.0. -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/panokit@0/dist/element.js"></script>
+    <style>
+      body {
+        margin: 0 auto;
+        max-width: 960px;
+        padding: 16px;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      /* 3. Theme it with custom properties and parts. */
+      pano-tour {
+        display: block;
+        height: 70vh;
+        border-radius: 12px;
+        overflow: hidden;
+        --pano-accent: #0f766e;
+        --pano-radius: 10px;
+      }
+      pano-tour::part(card) {
+        max-width: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Harbor Light Hotel</h1>
+    <!-- 2. Point it at your tour.json. Relative URLs in the tour resolve against the tour's URL. -->
+    <pano-tour src="../tour/tour.json" lang="en"></pano-tour>
+    <p>Now showing: <output id="scene">…</output></p>
+
+    <!-- 4. Optional: listen to events. They are DOM CustomEvents with the payload in `detail`. -->
+    <script type="module">
+      const tour = document.querySelector('pano-tour');
+      const out = document.querySelector('#scene');
+      tour.addEventListener('scenechange', (e) => {
+        out.textContent = tour.viewer.getTour().scenes[e.detail.to].title || e.detail.to;
+      });
+      tour.addEventListener('error', (e) => console.warn(e.detail.code, e.detail.message));
+    </script>
+  </body>
+</html>

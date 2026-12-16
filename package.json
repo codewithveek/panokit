@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "pnpm -r --filter \"./packages/**\" --filter @panokit/editor build",
+    "build:examples": "pnpm --filter \"./examples/**\" build",
     "typecheck": "pnpm -r --parallel typecheck && tsc --noEmit -p tsconfig.e2e.json",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -15,7 +16,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "size": "pnpm --filter panokit size",
-    "fixtures": "pnpm --filter @panokit/cli build && pnpm --filter @panokit/demo fixtures",
+    "fixtures": "pnpm --filter @panokit/cli build && pnpm --filter @panokit/demo fixtures && node examples/copy-tour.mjs",
     "e2e": "playwright test --trace off",
     "demo": "pnpm --filter @panokit/demo dev",
     "changeset": "changeset",

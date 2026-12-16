@@ -13,3 +13,6 @@ apps/demo/public/tours/harbor-light/*.jpg
 apps/demo/public/tours/harbor-light/*.webp
 apps/demo/public/tours/harbor-light/cube/
 packages/cli/test/.tmp/
+
+# Copied from the demo by examples/copy-tour.mjs
+examples/tour/*.jpg

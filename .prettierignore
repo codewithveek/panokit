@@ -8,3 +8,5 @@ apps/demo/public/tours/harbor-light/tiles
 .changeset/*.md
 # Written by scripts/make-harbor-light.mjs with JSON.stringify.
 apps/demo/public/tours/**/tour.json
+.next
+next-env.d.ts

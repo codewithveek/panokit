@@ -10,6 +10,25 @@ import type { Scene, Tour } from '../core/tour/tour-types';
 
 type Loadable = PanokitModule | PanokitPlugin;
 
+/** The attributes of `<pano-tour>`, for typing it in JSX or templates. */
+export interface PanoTourAttributes {
+  /** URL of `tour.json`. Changing it loads a new tour. */
+  src?: string;
+  /** Sets the first scene, and always shows the current scene. */
+  scene?: string;
+  /** Present: auto-rotate is on, unless the user prefers reduced motion. */
+  autorotate?: boolean | '';
+  /** The built-in controls. Default `default`. */
+  ui?: 'default' | 'minimal' | 'none';
+  /** Language of built-in labels (BCP 47). */
+  lang?: string;
+  /** Present: the tour may come from another origin. */
+  'allow-cross-origin'?: boolean | '';
+}
+
+/** An event of `<pano-tour>`: the viewer event of the same name, with its payload in `detail`. */
+export type PanoTourEvent<K extends keyof ViewerEvents> = CustomEvent<ViewerEvents[K]>;
+
 /** Events sent again on the element as DOM `CustomEvent`s, with the payload in `detail`. */
 const EVENTS =
   'ready tourload scenechange sceneload hotspotclick interactionstart interactionend error book fullscreenchange'.split(
