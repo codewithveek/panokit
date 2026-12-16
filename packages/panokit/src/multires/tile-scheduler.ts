@@ -10,7 +10,7 @@ export interface TileRequest {
 
 export interface TileSchedulerDeps {
   load(url: string, opts: LoadOptions): Promise<Decoded>;
-  /** Most requests at once: 6, or 3 on slow networks. */
+  /** Most requests at once. */
   max: number;
   loaded(key: number, img: Decoded): void;
   failed(key: number, err: unknown): void;

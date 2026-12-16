@@ -2,7 +2,8 @@
 // Serves the repository root, so pages can import /packages/panokit/dist/*.js.
 // Usage: node scripts/serve.mjs [port]
 import { createServer } from 'node:http';
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -49,21 +50,28 @@ createServer(async (req, res) => {
     if (st.isDirectory()) {
       if (!path.endsWith('/')) return void res.writeHead(301, { location: path + '/' }).end();
       st = statSync(join(file, 'index.html'));
-      return send(join(file, 'index.html'), st, res, cors);
+      return send(join(file, 'index.html'), st, res, cors, req);
     }
   } catch {
     return void res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
   }
-  send(file, st, res, cors);
+  send(file, st, res, cors, req);
 }).listen(PORT, () => console.log(`Panokit dev server: http://localhost:${PORT}/`));
 
-function send(file, st, res, cors) {
-  res.writeHead(200, {
-    'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream',
-    'content-length': st.size,
+function send(file, st, res, cors, req) {
+  const type = TYPES[extname(file).toLowerCase()] || 'application/octet-stream';
+  const headers = {
+    'content-type': type,
     'cache-control': 'no-store',
     // Lets tests load images from a second origin (127.0.0.1 vs localhost).
     ...(cors && { 'access-control-allow-origin': '*' }),
-  });
+  };
+  // Text is gzipped, as any CDN or web server does, so load-time tests see real sizes.
+  if (/text|json/.test(type) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    const body = gzipSync(readFileSync(file));
+    res.writeHead(200, { ...headers, 'content-encoding': 'gzip', 'content-length': body.length });
+    return void res.end(body);
+  }
+  res.writeHead(200, { ...headers, 'content-length': st.size });
   createReadStream(file).pipe(res);
 }

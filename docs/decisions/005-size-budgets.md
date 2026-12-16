@@ -8,7 +8,7 @@
 
 | Entry point             | PRD target | Measured | CI limit now |
 | ----------------------- | ---------- | -------- | ------------ |
-| `panokit` (core)        | 12 kB      | 15.5 kB  | 15.6 kB      |
+| `panokit` (core)        | 12 kB      | 15.6 kB  | 15.6 kB      |
 | `panokit/multires`      | 4.5 kB     | 3.9 kB   | 4.5 kB       |
 | `panokit/ui`            | 3 kB       | 2.6 kB   | 3 kB         |
 | `panokit/availability`  | 2 kB       | 3.2 kB   | 3.3 kB       |

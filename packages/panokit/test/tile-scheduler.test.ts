@@ -229,4 +229,20 @@ describe('image loader retries', () => {
     await p;
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+
+  it('decodes a base64 data: URI without fetch, so a strict connect-src allows it', async () => {
+    // Under `connect-src 'self'`, fetch('data:…') is refused.
+    const fetch = vi.fn(async () => {
+      throw new TypeError('Refused to connect: Content Security Policy');
+    });
+    vi.stubGlobal('fetch', fetch);
+    const seen: Blob[] = [];
+    vi.stubGlobal('createImageBitmap', async (b: Blob) => (seen.push(b), { width: 2 }));
+    const loader = createImageLoader('https://hotel.example', () => {});
+    const bytes = [0xff, 0xd8, 0xff, 0x00, 0x2c, 0xd9];
+    const uri = 'data:image/jpeg;base64,' + btoa(String.fromCharCode(...bytes));
+    expect(await loader.load(uri)).toEqual({ width: 2 });
+    expect(fetch).not.toHaveBeenCalled();
+    expect([...new Uint8Array(await seen[0]!.arrayBuffer())]).toEqual(bytes);
+  });
 });

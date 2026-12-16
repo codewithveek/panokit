@@ -47,6 +47,11 @@ export function createImageLoader(origin: string, onIdle: () => void): ImageLoad
   const cache = new Map<string, Promise<Blob>>();
 
   async function get(url: string, opts: LoadOptions): Promise<Blob> {
+    // Base64 data: URIs, such as inline previews, are decoded here: fetching them would need
+    // `data:` in the site's connect-src.
+    const b64 = /^data:[^,]*;base64,/.exec(url);
+    if (b64)
+      return new Blob([Uint8Array.from(atob(url.slice(b64[0].length)), (c) => c.charCodeAt(0))]);
     inflight++;
     try {
       let res: Response;

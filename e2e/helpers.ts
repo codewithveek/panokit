@@ -92,7 +92,8 @@ export async function colorAt(page: Page, x: number, y: number, r = 8): Promise<
   const png = await page.locator('#viewer').screenshot();
   return page.evaluate(
     async ({ b64, x, y, r }) => {
-      const blob = await (await fetch('data:image/png;base64,' + b64)).blob();
+      const png = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const blob = new Blob([png], { type: 'image/png' });
       const bmp = await createImageBitmap(blob);
       const c = new OffscreenCanvas(bmp.width, bmp.height);
       const g = c.getContext('2d')!;
@@ -112,7 +113,8 @@ export async function colorsAt(page: Page, points: number[][], r = 6): Promise<n
   const png = await page.locator('#viewer').screenshot();
   return page.evaluate(
     async ({ b64, points, r }) => {
-      const blob = await (await fetch('data:image/png;base64,' + b64)).blob();
+      const png = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const blob = new Blob([png], { type: 'image/png' });
       const bmp = await createImageBitmap(blob);
       const c = new OffscreenCanvas(bmp.width, bmp.height);
       const g = c.getContext('2d')!;

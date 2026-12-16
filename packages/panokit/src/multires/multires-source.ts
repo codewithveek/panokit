@@ -101,7 +101,8 @@ export function multiresSource(): SourceType {
 
       const sched = createTileScheduler({
         load: ctx.load,
-        max: ctx.net.slow || ctx.net.saveData ? 3 : 6,
+        // Tiles are small, so on slow networks latency, not bandwidth, sets the pace.
+        max: 6,
         loaded(key, img: Decoded) {
           if (!alive) return void ('close' in img && img.close());
           const t = tile(key);
@@ -145,7 +146,8 @@ export function multiresSource(): SourceType {
       const parent = (key: number): number =>
         tileKey(keyLevel(key) - 1, keyFace(key), keyX(key) >> 1, keyY(key) >> 1);
 
-      // Level 0 first: the scene is ready when its six tiles are on the GPU.
+      // The scene is ready when the six tiles of level 0 are on the GPU. With a preview on
+      // screen, the visible tiles come first and level 0 after them (see `draw`).
       const level0: TileRequest[] = [];
       for (let f = 0; f < 6; f++)
         level0.push({ key: tileKey(0, f, 0, 0), url: '', priority: 'high' });
@@ -158,7 +160,7 @@ export function multiresSource(): SourceType {
             if (!ok) reject(err);
             else if (level0.every((r) => has(r.key))) resolve();
           };
-          sched.want(level0);
+          if (!def.preview) sched.want(level0);
         });
       });
       ctx.signal.addEventListener('abort', () => sched.abort());
@@ -247,6 +249,7 @@ export function multiresSource(): SourceType {
           for (const key of visible) add(key, 'high');
           for (const key of visible)
             for (let p = key; keyLevel(p) > 1;) add((p = parent(p)), 'high');
+          for (const r of level0) add(r.key, 'low');
           if (!ctx.net.saveData && ctx.visible()) {
             around.length = 0;
             wide.rot = f.rot;

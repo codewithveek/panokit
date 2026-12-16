@@ -37,7 +37,8 @@ export default defineConfig({
       testIgnore: /visual\//,
       use: { ...devices['Desktop Chrome'], launchOptions: { args: swiftshader } },
     },
-    { name: 'firefox', testIgnore: /visual\//, use: devices['Desktop Firefox'] },
-    { name: 'webkit', testIgnore: /visual\//, use: devices['Desktop Safari'] },
+    // The load-time test throttles with the DevTools protocol, which only Chromium has.
+    { name: 'firefox', testIgnore: [/visual\//, /perf\.spec/], use: devices['Desktop Firefox'] },
+    { name: 'webkit', testIgnore: [/visual\//, /perf\.spec/], use: devices['Desktop Safari'] },
   ],
 });

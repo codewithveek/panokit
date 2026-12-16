@@ -51,9 +51,16 @@ for (const [id, room] of Object.entries(rooms)) {
     );
   }
   if (id === 'lobby') {
-    // The lobby is tiled, to show panokit/multires.
-    const r = await tile({ inputs: [file], out: join(OUT, 'tiles', id), id, tileSize: 512 });
-    sources[id] = { ...r.scene.source, base: 'tiles/' + id, preview: `tiles/${id}/preview.jpg` };
+    // The lobby is tiled, to show panokit/multires. Its preview is inline, so the first
+    // scene shows as soon as tour.json arrives.
+    const r = await tile({
+      inputs: [file],
+      out: join(OUT, 'tiles', id),
+      id,
+      tileSize: 512,
+      inlinePreview: true,
+    });
+    sources[id] = { ...r.scene.source, base: 'tiles/' + id };
   } else {
     await preview({ inputs: [file], out: join(OUT, id + '-preview.jpg') });
     sources[id] = { type: 'equirect', url: id + '.jpg', preview: id + '-preview.jpg' };
