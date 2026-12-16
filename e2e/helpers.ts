@@ -5,8 +5,10 @@ declare global {
   interface Window {
     pk: {
       viewer: Viewer;
-      events: { type: keyof ViewerEvents; detail: unknown }[];
+      events: { type: keyof ViewerEvents; detail: unknown; dom?: boolean }[];
       ready: Promise<void>;
+      /** The <pano-tour> element, on the element test page. */
+      el?: HTMLElement & { viewer: Viewer | null };
     };
   }
 }
@@ -34,6 +36,20 @@ export async function openViewer(page: Page, o: OpenOptions = {}): Promise<void>
   await page.goto('/apps/demo/test/viewer.html?' + q);
   await page.waitForFunction(() => !!window.pk);
   if (o.wait !== false) await page.evaluate(() => window.pk.ready);
+}
+
+/**
+ * Opens the element test page with these attributes on <pano-tour>. `build` picks the dev or
+ * prod files, `cors` sets allow-cross-origin. Waits for the first sharp scene unless `wait` is false.
+ */
+export async function openElement(
+  page: Page,
+  attrs: Record<string, string> = {},
+  wait = true,
+): Promise<void> {
+  await page.goto('/apps/demo/test/element.html?' + new URLSearchParams(attrs));
+  await page.waitForFunction(() => !!window.pk);
+  if (wait) await page.evaluate(() => window.pk.ready);
 }
 
 /** Waits until the viewer stops drawing frames. */

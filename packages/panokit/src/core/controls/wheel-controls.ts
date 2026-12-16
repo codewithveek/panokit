@@ -18,7 +18,10 @@ export function wheelControls(C: Core, hint: () => void): void {
     'wheel',
     (e: WheelEvent) => {
       const mode = C.opts_.wheel || 'smart';
-      if (mode === 'off' || C.busy_ || !C.lim_) return;
+      const tg = e.target as Element;
+      // Only over the image and the hotspots: a card or a control may scroll.
+      if (mode === 'off' || C.busy_ || !C.lim_ || (tg !== C.canvas_ && !tg.closest('.pk-hs')))
+        return;
       if (mode === 'smart' && !e.ctrlKey && !C.box_.matches(':focus-within') && !C.isFullscreen_())
         return hint();
       e.preventDefault();

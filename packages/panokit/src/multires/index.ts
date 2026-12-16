@@ -7,14 +7,16 @@ import { multiresSource } from './multires-source';
  * ```ts
  * import { createViewer } from 'panokit';
  * import { multires } from 'panokit/multires';
- * createViewer(el, { tour: 'tour.json', modules: [multires] });
+ * createViewer(el, { tour: 'tour.json', modules: [multires()] });
  * ```
  */
-export const multires: PanokitModule = {
-  name: 'multires',
-  setup(ctx) {
-    ctx.registerSource('multires', multiresSource());
-  },
-};
+export function multires(): PanokitModule {
+  return {
+    name: 'multires',
+    setup(ctx) {
+      ctx.registerSource('multires', multiresSource());
+    },
+  };
+}
 
 export default multires;

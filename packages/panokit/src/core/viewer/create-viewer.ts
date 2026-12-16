@@ -1,7 +1,7 @@
 import { createEmitter, type Off } from '../events/emitter';
 import { errorDetail, type ErrorCode, type PanokitErrorDetail } from '../events/panokit-error';
 import { addStyles, h, reducedMotion } from '../dom/dom';
-import { coreStrings, translator } from '../dom/strings';
+import { translator } from '../dom/strings';
 import { coreCss } from '../dom/styles';
 import { easings } from '../view/easing';
 import { clampView } from '../view/view-limits';
@@ -85,7 +85,7 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
   const opts = options;
   const root = el.shadowRoot || el.attachShadow({ mode: 'open' });
   root.replaceChildren();
-  const t = translator(coreStrings, opts.lang, opts.strings);
+  const t = translator(opts.lang, opts.strings);
   addStyles(root, coreCss);
 
   // ---- resources that destroy() releases -------------------------------------------------
@@ -109,7 +109,8 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
   const fb = h('div', { class: 'pk-fb', hidden: true });
   const live = h('div', { class: 'pk-sr', 'aria-live': 'polite' });
   const desc = h('p', { class: 'pk-sr', id: 'pk-d' });
-  const hint = h('div', { class: 'pk-hint', 'aria-hidden': 'true' }, t('wheel'));
+  const hint = h('div', { class: 'pk-hint', 'aria-hidden': 'true' });
+  const keyHelp = h('p', { class: 'pk-sr', id: 'pk-k' });
   const msg = h('div', { class: 'pk-msg', part: 'message', role: 'alert', hidden: true });
   const slot = (c: string) => h('div', { class: 'pk-slot ' + c, part: 'controls controls-' + c });
   const slots = { 'top-start': slot('pk-ts'), 'top-end': slot('pk-te'), bottom: slot('pk-b') };
@@ -118,10 +119,15 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
     part: 'viewer',
     role: 'region',
     tabindex: 0,
-    'aria-roledescription': t('viewer'),
-    'aria-label': t('viewer'),
     'aria-describedby': 'pk-d pk-k',
   });
+  /** Sets the texts that exist from the start; runs again when a module adds strings. */
+  const relabel = (): void => {
+    box.setAttribute('aria-roledescription', t('viewer'));
+    box.setAttribute('aria-label', tour?.title || t('viewer'));
+    hint.textContent = t('wheel');
+    keyHelp.textContent = t('keys');
+  };
 
   // ---- shared state ----------------------------------------------------------------------
   let tween: Tween | null = null;
@@ -212,7 +218,7 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
     hint,
     live,
     desc,
-    h('p', { class: 'pk-sr', id: 'pk-k' }, t('keys')),
+    keyHelp,
   );
   root.append(box);
 
@@ -243,6 +249,7 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
   let readySent = false;
   let firstScene = opts.scene;
   let fbScene = '';
+  relabel();
 
   const scenes = createSceneManager(C, {
     gfx: () => gfx,
@@ -467,11 +474,11 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
     await loadScene(first || Object.keys(tour.scenes)[0]);
   }
 
-  async function loadTour(src: string | Tour): Promise<void> {
+  async function loadTour(src: string | Tour, baseUrl?: string): Promise<void> {
     const my = ++tourToken;
     msg.hidden = true;
     let data: unknown = src;
-    let b = opts.baseUrl || document.baseURI;
+    let b = baseUrl || opts.baseUrl || document.baseURI;
     if (typeof src === 'string') {
       b = new URL(src, document.baseURI).href;
       try {
@@ -498,7 +505,7 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
     readySent = false;
     tour = checked;
     base = b;
-    box.setAttribute('aria-label', tour.title || t('viewer'));
+    relabel();
     const ar = tour.defaults?.autorotate;
     rotor.set(opts.autorotate ?? !!ar, ar);
     emitter.emit('tourload', { tour });
@@ -683,6 +690,9 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
 
   // ---- plugins ---------------------------------------------------------------------------
   const kills: (() => void)[] = [];
+  /** Elements that are not hotspots but take decorators, such as scene chips. */
+  type Extra = [string, Hotspot, HTMLElement];
+  const extras = new Set<Extra>();
   function use(p: PanokitPlugin | PanokitModule): void {
     if (destroyed) return;
     const offs: Off[] = [];
@@ -715,6 +725,11 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
     const ctx: ModuleContext = {
       viewer,
       lang: opts.lang || 'en',
+      t: t as ModuleContext['t'],
+      addStrings(tables) {
+        t.add(tables);
+        relabel();
+      },
       on(type, fn) {
         const off = emitter.on(type, guard(fn));
         offs.push(off);
@@ -726,9 +741,14 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
         decorators.push(d);
         offs.push(() => decorators.splice(decorators.indexOf(d) >>> 0, 1));
         layer.decorate(d);
+        for (const x of extras) if (x[0] === type) d[1](x[1], x[2]);
       },
       addControl(node, where) {
         slots[where].append(node);
+        offs.push(() => node.remove());
+      },
+      addLayer(node) {
+        box.insertBefore(node, msg);
         offs.push(() => node.remove());
       },
       showCard: (c) => card?.show(c),
@@ -741,7 +761,10 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
       addStyles: (css) => addStyles(root, css),
       registerSource: (type, st) => scenes.register(type, st),
       decorate(type, hs, node) {
+        const x: Extra = [type, hs, node];
+        extras.add(x);
         for (const d of decorators) if (d[0] === type) d[1](hs, node);
+        return () => extras.delete(x);
       },
     };
     try {

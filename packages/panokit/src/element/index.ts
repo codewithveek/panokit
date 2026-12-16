@@ -1,0 +1,152 @@
+import { createViewer } from '../core/viewer/create-viewer';
+import type {
+  Cancelable,
+  PanokitModule,
+  PanokitPlugin,
+  Viewer,
+  ViewerEvents,
+} from '../core/viewer/viewer-state';
+import type { Scene, Tour } from '../core/tour/tour-types';
+
+type Loadable = PanokitModule | PanokitPlugin;
+
+/** Events sent again on the element as DOM `CustomEvent`s, with the payload in `detail`. */
+const EVENTS =
+  'ready tourload scenechange sceneload hotspotclick interactionstart interactionend error book fullscreenchange'.split(
+    ' ',
+  ) as (keyof ViewerEvents)[];
+
+/** Lets the module be imported during server rendering, where `HTMLElement` does not exist. */
+const Base = (typeof HTMLElement === 'undefined' ? Object : HTMLElement) as typeof HTMLElement;
+
+/**
+ * `<pano-tour>`: a whole tour from one tag.
+ *
+ * ```html
+ * <script type="module" src="https://cdn.jsdelivr.net/npm/panokit/dist/element.js"></script>
+ * <pano-tour src="/tours/harbor-light/tour.json" style="height: 70vh"></pano-tour>
+ * ```
+ *
+ * Attributes: `src`, `scene`, `autorotate`, `ui` (`default`, `minimal`, `none`), `lang` and
+ * `allow-cross-origin`. It loads the tour only from the page's origin unless
+ * `allow-cross-origin` is set, and loads `panokit/ui` and the modules the tour asks for
+ * on demand. The viewer is in `element.viewer`.
+ */
+export class PanoTour extends Base {
+  static observedAttributes = ['src', 'scene', 'autorotate', 'ui', 'lang'];
+  /** The viewer, while the element is in the document. */
+  viewer: Viewer | null = null;
+  // Short private names: they survive minification.
+  /** Counts loads, so a slow one cannot win over a newer one. */
+  #n = 0;
+  /** Someone listens for `viewchange`. */
+  #vc = false;
+
+  connectedCallback(): void {
+    this.#b();
+  }
+
+  disconnectedCallback(): void {
+    this.viewer?.destroy();
+    this.viewer = null;
+  }
+
+  attributeChangedCallback(name: string, old: string | null, val: string | null): void {
+    const v = this.viewer;
+    if (!v || old === val) return;
+    if (name === 'scene') {
+      if (val && val !== v.getScene()) void v.loadScene(val);
+    } else if (name === 'autorotate') {
+      if (val === null) v.stopAutorotate();
+      else v.startAutorotate();
+    } else if (name === 'src') void this.#l();
+    else this.#b();
+  }
+
+  override addEventListener(
+    type: string,
+    fn: EventListenerOrEventListenerObject,
+    o?: boolean | AddEventListenerOptions,
+  ): void {
+    super.addEventListener(type, fn, o);
+    // `viewchange` fires on every moving frame, so it is sent only once someone listens.
+    if (type === 'viewchange' && !this.#vc) {
+      this.#vc = true;
+      this.#on('viewchange');
+    }
+  }
+
+  #on(type: keyof ViewerEvents): void {
+    this.viewer?.on(type, (d) => {
+      const e = new CustomEvent(type, { detail: d, cancelable: 'preventDefault' in d });
+      if (!this.dispatchEvent(e)) (d as Cancelable).preventDefault();
+      if (type === 'scenechange') this.setAttribute('scene', (d as { to: string }).to);
+    });
+  }
+
+  #b(): void {
+    this.viewer?.destroy();
+    const ui = this.getAttribute('ui');
+    const v = (this.viewer = createViewer(this, {
+      lang: this.lang || document.documentElement.lang || undefined,
+      scene: this.getAttribute('scene') || undefined,
+      autorotate: this.hasAttribute('autorotate') || undefined,
+    }));
+    for (const type of EVENTS) this.#on(type);
+    if (this.#vc) this.#on('viewchange');
+    if (ui !== 'none')
+      void import('../ui/index').then(
+        (m) => v.use(m.ui({ controls: ui === 'minimal' ? 'minimal' : 'default' })),
+        () => {},
+      );
+    void this.#l();
+  }
+
+  async #l(): Promise<void> {
+    const v = this.viewer;
+    const my = ++this.#n;
+    const src = this.getAttribute('src');
+    if (!v || !src) return;
+    const url = new URL(src, document.baseURI).href;
+    if (new URL(url).origin !== location.origin && !this.hasAttribute('allow-cross-origin')) {
+      this.dispatchEvent(
+        new CustomEvent('error', {
+          detail: {
+            code: 'CORS_BLOCKED',
+            message: 'Cross-origin tour: add allow-cross-origin',
+            recoverable: false,
+            url,
+          },
+        }),
+      );
+      return;
+    }
+    let tour: Tour;
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw r;
+      tour = (await r.json()) as Tour;
+    } catch {
+      // The viewer tries again, reports the failure and shows a Retry button.
+      if (my === this.#n) void v.loadTour(url);
+      return;
+    }
+    const mods: Promise<Loadable>[] = [];
+    const scenes = Object.values(Object(tour?.scenes) as Record<string, Scene>);
+    if (scenes.some((s) => s?.source?.type === 'multires'))
+      mods.push(import('../multires/index').then((m) => m.multires()));
+    const loaded = await Promise.all(mods).catch(() => []);
+    if (my !== this.#n || v !== this.viewer) return;
+    for (const m of loaded) v.use(m);
+    await v.loadTour(tour, url);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'pano-tour': PanoTour;
+  }
+}
+
+if (typeof customElements !== 'undefined' && !customElements.get('pano-tour'))
+  customElements.define('pano-tour', PanoTour);

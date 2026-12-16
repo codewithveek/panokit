@@ -4,7 +4,7 @@ import type { Mat3, ViewState } from '../view/view-math';
 import type { Emitter, Off } from '../events/emitter';
 import type { ErrorCode, PanokitErrorDetail } from '../events/panokit-error';
 import type { Decoded, TexturePool } from '../render/texture-pool';
-import type { Strings, Translate } from '../dom/strings';
+import type { StringOverrides, StringTables, Translate, Translator } from '../dom/strings';
 import type {
   CustomSource,
   Hotspot,
@@ -79,6 +79,10 @@ export interface PluginContext {
   viewer: Viewer;
   /** The viewer's language. */
   lang: string;
+  /** Looks up a built-in string, with site overrides applied. */
+  t: Translate<string>;
+  /** Adds string tables for the plugin's own strings, such as `{ en: {…}, fr: {…} }`. */
+  addStrings(tables: StringTables): void;
   on: Viewer['on'];
   emit<K extends keyof ViewerEvents>(
     type: K,
@@ -119,8 +123,13 @@ export interface ModuleContext extends PluginContext {
   registerSource(type: string, source: SourceType): void;
   /** Installs the info card. Used by `panokit/ui`. */
   setCard(card: CardImpl): void;
-  /** Runs `fn` on scene chips, as decorators expect. Used by `panokit/ui`. */
-  decorate(type: string, h: Hotspot, el: HTMLElement): void;
+  /**
+   * Runs the decorators of `type` on an element that is not a hotspot, such as a scene chip,
+   * now and whenever a plugin adds one later. Call the returned function when it is removed.
+   */
+  decorate(type: string, h: Hotspot, el: HTMLElement): () => void;
+  /** Adds an element above the hotspots and controls, such as the card. */
+  addLayer(el: HTMLElement): void;
 }
 
 /** Per-frame values for drawing one scene. */
@@ -223,8 +232,8 @@ export interface ViewerOptions {
   plugins?: PanokitPlugin[];
   /** Language of built-in labels (BCP 47). English and French are built in. */
   lang?: string;
-  /** Overrides for built-in strings. */
-  strings?: Partial<Strings>;
+  /** Overrides for built-in strings, the core's and the modules'. */
+  strings?: StringOverrides;
   /** Turns auto-rotate on or off. Default: on when the tour defaults have `autorotate`. */
   autorotate?: boolean;
   /** Dev build only: shows the yaw and pitch under the pointer. A click copies a hotspot snippet. */
@@ -245,7 +254,11 @@ export interface ViewerOptions {
 export interface Viewer {
   /** The element the viewer was created in. */
   readonly element: HTMLElement;
-  loadTour(tour: string | Tour): Promise<void>;
+  /**
+   * Loads a tour from a URL or an object. Relative URLs in an object resolve against
+   * `baseUrl`, else the `baseUrl` option, else the page.
+   */
+  loadTour(tour: string | Tour, baseUrl?: string): Promise<void>;
   /** Changes the scene. Resolves when the preview shows. */
   loadScene(id: string, opts?: LoadSceneOptions): Promise<void>;
   getView(): ViewState;
@@ -295,7 +308,7 @@ export interface Core {
   root_: ShadowRoot;
   box_: HTMLElement;
   canvas_: HTMLCanvasElement;
-  t_: Translate;
+  t_: Translator;
   emitter_: Emitter<ViewerEvents>;
   /** The live view of the current scene. */
   view_: ViewState;

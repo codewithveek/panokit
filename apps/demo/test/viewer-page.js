@@ -15,11 +15,12 @@ if (q.has('nogl')) {
 }
 
 const { createViewer } = await import(build);
-// Modules: ?modules=multires,ui
+// Modules: ?modules=multires,ui&ui=minimal (options for a module go in a parameter of its name)
 const modules = [];
 for (const name of (q.get('modules') || '').split(',').filter(Boolean)) {
   const mod = await import(build.replace('index.js', name + '.js'));
-  modules.push(mod[name] || mod.default);
+  const make = mod[name] || mod.default;
+  modules.push(make(q.has(name) ? JSON.parse(q.get(name)) : undefined));
 }
 const events = [];
 const types = [

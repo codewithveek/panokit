@@ -19,43 +19,37 @@ const en = {
 export type Strings = typeof en;
 export type StringKey = keyof Strings;
 
-const fr: Strings = {
-  viewer: 'visionneuse 360°',
-  keys: 'Faites glisser ou utilisez les flèches pour regarder autour. Plus et moins pour zoomer. Début revient à la vue de départ.',
-  goto: 'Aller à {0}',
-  about: 'À propos de {0}',
-  newtab: '{0} (s’ouvre dans un nouvel onglet)',
-  scene: '{0}, {1} points d’intérêt',
-  close: 'Fermer',
-  retry: 'Réessayer',
-  failed: 'La visite n’a pas pu être chargée.',
-  invalid: 'Ce fichier de visite n’est pas valide.',
-  image: 'Une image n’a pas pu être chargée.',
-  nogl: 'Ce navigateur ne peut pas afficher la vue 360°. Faites défiler l’image pour regarder autour.',
-  wheel: 'Utilisez Ctrl + molette pour zoomer',
-  copied: 'Copié',
-};
-
 /** A string formatter: looks up a key and fills in `{0}`, `{1}`… */
 export type Translate<K extends string = StringKey> = (
   key: K,
   ...args: (string | number)[]
 ) => string;
 
-/**
- * Builds a formatter from per-language tables. Picks the table for `lang` (or its base
- * language, such as `fr` for `fr-CA`), falls back to English, then applies `overrides`.
- */
-export function translator<T extends Record<string, string>>(
-  tables: Record<string, T>,
-  lang: string | undefined,
-  overrides?: Partial<T>,
-): Translate<Extract<keyof T, string>> {
-  const l = (lang || 'en').toLowerCase();
-  const table = { ...tables.en, ...(tables[l] || tables[l.split('-')[0]]), ...overrides };
-  return (key, ...args) =>
-    String(table[key] ?? key).replace(/\{(\d)\}/g, (_, i: string) => String(args[+i] ?? ''));
+/** String tables by language, such as `{ en: {…}, fr: {…} }`. */
+export type StringTables = Record<string, Record<string, string>>;
+
+/** Site overrides for built-in strings, the core's and the modules'. */
+export type StringOverrides = Partial<Strings> & Record<string, string | undefined>;
+
+export interface Translator extends Translate {
+  /** Adds string tables, such as a module's own strings or more languages. */
+  add(tables: StringTables): void;
 }
 
-/** The core's string tables. */
-export const coreStrings: Record<string, Strings> = { en, fr };
+/**
+ * Builds the viewer's formatter for `lang`. For each table added, the language (or its base
+ * language, such as `fr` for `fr-CA`) wins over English, and `overrides` win over both.
+ * The core has English only; `panokit/ui` adds French.
+ */
+export function translator(lang: string | undefined, overrides?: StringOverrides): Translator {
+  const l = (lang || 'en').toLowerCase();
+  const table: Record<string, string | undefined> = {};
+  const t = ((key: string, ...args: (string | number)[]) =>
+    String(table[key] ?? key).replace(/\{(\d)\}/g, (_, i: string) =>
+      String(args[+i] ?? ''),
+    )) as Translator;
+  t.add = (tables) =>
+    void Object.assign(table, tables.en, tables[l.split('-')[0]], tables[l], overrides);
+  t.add({ en });
+  return t;
+}
