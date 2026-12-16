@@ -16,6 +16,13 @@ const EVENTS =
     ' ',
   ) as (keyof ViewerEvents)[];
 
+const LOADERS: Record<string, () => Promise<never>> = {
+  multires: () => import('../multires/index') as Promise<never>,
+  availability: () => import('../availability/index') as Promise<never>,
+  gyro: () => import('../gyro/index') as Promise<never>,
+  hash: () => import('../hash/index') as Promise<never>,
+};
+
 /** Lets the module be imported during server rendering, where `HTMLElement` does not exist. */
 const Base = (typeof HTMLElement === 'undefined' ? Object : HTMLElement) as typeof HTMLElement;
 
@@ -113,7 +120,7 @@ export class PanoTour extends Base {
         new CustomEvent('error', {
           detail: {
             code: 'CORS_BLOCKED',
-            message: 'Cross-origin tour: add allow-cross-origin',
+            message: 'Cross-origin tour',
             recoverable: false,
             url,
           },
@@ -133,8 +140,13 @@ export class PanoTour extends Base {
     }
     const mods: Promise<Loadable>[] = [];
     const scenes = Object.values(Object(tour?.scenes) as Record<string, Scene>);
-    if (scenes.some((s) => s?.source?.type === 'multires'))
-      mods.push(import('../multires/index').then((m) => m.multires()));
+    const p = Object(tour?.plugins) as Record<string, object>;
+    if (scenes.some((s) => s?.source?.type === 'multires')) p.multires = {};
+    // Modules and plugins the tour asks for, with their settings from tour.json. Each
+    // module exports a factory of its own name.
+    for (const k in LOADERS)
+      if (p[k])
+        mods.push(LOADERS[k]().then((m: Record<string, (o: object) => Loadable>) => m[k](p[k])));
     const loaded = await Promise.all(mods).catch(() => []);
     if (my !== this.#n || v !== this.viewer) return;
     for (const m of loaded) v.use(m);

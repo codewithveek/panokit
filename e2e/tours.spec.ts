@@ -180,11 +180,20 @@ test('50 scene changes do not grow textures or the heap', async ({ page, browser
     await cdp.send('HeapProfiler.collectGarbage');
     return (await cdp.send('Runtime.getHeapUsage')).usedSize;
   };
+  // loadScene resolves once the preview shows: wait for the sharp image too.
+  const sharp = () =>
+    page.waitForFunction(() => {
+      const e = window.pk.events;
+      const i = e.findLastIndex((x) => x.type === 'scenechange');
+      return e.slice(i).some((x) => x.type === 'sceneload');
+    });
   await change(10);
+  await sharp();
   await settle(page);
   const t0 = (await page.evaluate(() => window.pk.viewer.getStats())).textures;
   const h0 = await heap();
   await change(40);
+  await sharp();
   await settle(page);
   expect((await page.evaluate(() => window.pk.viewer.getStats())).textures).toBeLessThanOrEqual(t0);
   if (browserName === 'chromium') expect(await heap()).toBeLessThan(h0 * 1.2 + 2e6);

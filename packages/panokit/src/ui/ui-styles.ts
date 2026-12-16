@@ -11,7 +11,7 @@ export const uiCss =
   '.pk-l,.pk-ui,.pk-chip,.pk-card{background:var(--pano-surface,#fff);color:var(--pano-ink,#15181d)}' +
   '.pk-ui,.pk-chip,.pk-x{min-width:44px;min-height:44px;border:0;font:inherit;cursor:pointer}' +
   '.pk-ui,.pk-chip,.pk-card{box-shadow:0 2px 8px #0005}' +
-  '.pk-ui{display:grid;place-items:center;border-radius:var(--pano-radius,12px)}.pk-ui svg{width:22px;fill:currentColor}' +
+  '.pk-ui{display:grid;place-items:center;border-radius:var(--pano-radius,12px)}.pk-ui[hidden]{display:none}.pk-ui svg{width:22px;fill:currentColor}' +
   '.pk-te{flex-direction:column}.pk-chips{display:flex;gap:6px;max-width:100%;overflow-x:auto;padding:2px}' +
   '.pk-chip{flex:none;padding:0 14px;border-radius:99px}' +
   '.pk-chip[aria-current],.pk-ui[aria-pressed=true]{background:var(--pano-accent,#2563eb);color:#fff;font-weight:600}' +

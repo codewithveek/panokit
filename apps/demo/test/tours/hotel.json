@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../../packages/panokit/schema/tour.schema.json",
+  "version": 1,
+  "title": "Test hotel",
+  "firstScene": "lobby",
+  "defaults": {
+    "view": { "yaw": 0, "pitch": 0, "fov": 100 },
+    "transition": { "type": "none" }
+  },
+  "plugins": {
+    "availability": {
+      "endpoint": "/api/test-availability",
+      "bookingUrl": "https://book.example.com/?room={roomType}&in={checkIn}&out={checkOut}",
+      "timeZone": "Africa/Lagos"
+    },
+    "gyro": true,
+    "hash": true
+  },
+  "scenes": {
+    "lobby": {
+      "title": "Lobby",
+      "source": {
+        "type": "equirect",
+        "url": "../../public/fixtures/equirect.jpg",
+        "preview": "../../public/fixtures/equirect-preview.jpg"
+      },
+      "hotspots": [
+        {
+          "id": "king",
+          "type": "info",
+          "yaw": -30,
+          "pitch": 0,
+          "label": "King room",
+          "text": "A big bed.",
+          "data": { "roomType": "king" }
+        },
+        {
+          "id": "suite",
+          "type": "info",
+          "yaw": -10,
+          "pitch": 0,
+          "label": "Suite",
+          "data": { "roomType": "suite" }
+        },
+        {
+          "id": "twin",
+          "type": "info",
+          "yaw": 10,
+          "pitch": 0,
+          "label": "Twin room",
+          "data": { "roomType": "twin" }
+        },
+        {
+          "id": "loft",
+          "type": "info",
+          "yaw": 30,
+          "pitch": 0,
+          "label": "Loft",
+          "data": { "roomType": "loft" }
+        },
+        {
+          "id": "to-suite",
+          "type": "scene",
+          "yaw": 0,
+          "pitch": -20,
+          "label": "Suite",
+          "scene": "suite",
+          "data": { "roomType": "suite" }
+        }
+      ]
+    },
+    "suite": {
+      "title": "Suite",
+      "data": { "roomType": "suite" },
+      "source": {
+        "type": "equirect",
+        "url": "../../public/fixtures/equirect.jpg",
+        "preview": "../../public/fixtures/equirect-preview.jpg"
+      },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "yaw": 0,
+          "pitch": -20,
+          "label": "Lobby",
+          "scene": "lobby"
+        }
+      ]
+    }
+  }
+}

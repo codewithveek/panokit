@@ -23,7 +23,38 @@
     },
     "plugins": {
       "type": "object",
-      "description": "Settings for plugins by name, such as `availability`, `gyro` or `hash`.",
+      "description": "Plugins the tour uses, by name, with their settings. `<pano-tour>` loads them on demand.",
+      "properties": {
+        "availability": {
+          "type": "object",
+          "description": "panokit/availability: a date bar, availability badges and a Book button.",
+          "properties": {
+            "endpoint": {
+              "$ref": "#/$defs/url",
+              "description": "GET {endpoint}?roomTypes=a,b&checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD answers with availability by room type. Relative to the page."
+            },
+            "bookingUrl": {
+              "type": "string",
+              "pattern": "^(https?:|[./?A-Za-z0-9_-])",
+              "description": "Opened in a new tab by the Book button, with {roomType}, {checkIn} and {checkOut} filled in. Relative to the page; only http(s) pages open."
+            },
+            "timeZone": {
+              "type": "string",
+              "description": "The hotel's IANA time zone, such as Africa/Lagos. The earliest check-in is today there."
+            }
+          },
+          "required": ["endpoint"],
+          "additionalProperties": false
+        },
+        "gyro": {
+          "type": ["boolean", "object"],
+          "description": "panokit/gyro: look around by turning the phone."
+        },
+        "hash": {
+          "type": ["boolean", "object"],
+          "description": "panokit/hash: keeps the scene in the URL hash, so Back returns to the previous scene."
+        }
+      },
       "additionalProperties": true
     }
   },

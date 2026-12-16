@@ -17,6 +17,15 @@
       "type": "crossfade"
     }
   },
+  "plugins": {
+    "availability": {
+      "endpoint": "/api/availability",
+      "bookingUrl": "booking.html?room={roomType}&in={checkIn}&out={checkOut}",
+      "timeZone": "Africa/Lagos"
+    },
+    "gyro": true,
+    "hash": true
+  },
   "scenes": {
     "lobby": {
       "title": "Lobby",
