@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Runs once the reviewed baselines are committed (docs/decisions/011-visual-baselines.md).
+      # Runs when baselines are committed (docs/decisions/011-visual-baselines.md).
       - id: baselines
         run: if [ -d e2e/__screenshots__ ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.baselines.outputs.present == 'true'
