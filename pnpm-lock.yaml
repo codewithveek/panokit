@@ -72,6 +72,9 @@ importers:
       '@panokit/cli':
         specifier: workspace:*
         version: link:../../packages/cli
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@22.20.8)
 
   packages/cli:
     dependencies:

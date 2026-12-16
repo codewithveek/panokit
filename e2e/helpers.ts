@@ -107,6 +107,28 @@ export async function colorAt(page: Page, x: number, y: number, r = 8): Promise<
   );
 }
 
+/** Mean colours of many squares of the viewer, from one screenshot. */
+export async function colorsAt(page: Page, points: number[][], r = 6): Promise<number[][]> {
+  const png = await page.locator('#viewer').screenshot();
+  return page.evaluate(
+    async ({ b64, points, r }) => {
+      const blob = await (await fetch('data:image/png;base64,' + b64)).blob();
+      const bmp = await createImageBitmap(blob);
+      const c = new OffscreenCanvas(bmp.width, bmp.height);
+      const g = c.getContext('2d')!;
+      g.drawImage(bmp, 0, 0);
+      const s = bmp.width / 640;
+      return points.map(([x, y]) => {
+        const d = g.getImageData((x - r) * s, (y - r) * s, 2 * r * s, 2 * r * s).data;
+        const sum = [0, 0, 0];
+        for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
+        return sum.map((v) => Math.round(v / (d.length / 4)));
+      });
+    },
+    { b64: png.toString('base64'), points, r },
+  );
+}
+
 /** Which fixture face colour a mean colour is closest to. */
 export function faceOf([r, g, b]: number[]): string {
   const faces: Record<string, number[]> = {

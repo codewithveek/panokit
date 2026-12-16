@@ -6,3 +6,5 @@ apps/demo/public/tours/harbor-light/tiles
 **/__screenshots__
 *.png
 .changeset/*.md
+# Written by scripts/make-harbor-light.mjs with JSON.stringify.
+apps/demo/public/tours/**/tour.json

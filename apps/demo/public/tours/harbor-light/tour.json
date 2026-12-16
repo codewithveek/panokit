@@ -1,0 +1,239 @@
+{
+  "$schema": "../../../../../packages/panokit/schema/tour.schema.json",
+  "version": 1,
+  "title": "Harbor Light Hotel",
+  "firstScene": "lobby",
+  "defaults": {
+    "view": {
+      "fov": 80
+    },
+    "limits": {
+      "fov": [
+        30,
+        100
+      ]
+    },
+    "transition": {
+      "type": "crossfade"
+    }
+  },
+  "scenes": {
+    "lobby": {
+      "title": "Lobby",
+      "description": "A high lobby with tall windows over the harbour and the reception desk on the left.",
+      "source": {
+        "type": "multires",
+        "base": "tiles/lobby",
+        "faceSize": 2048,
+        "tileSize": 512,
+        "formats": [
+          "webp",
+          "jpg"
+        ],
+        "preview": "tiles/lobby/preview.jpg",
+        "version": "84f92b633119"
+      },
+      "hotspots": [
+        {
+          "id": "to-deluxe-king",
+          "type": "scene",
+          "yaw": 63.1,
+          "pitch": -0.7,
+          "label": "Deluxe king room",
+          "scene": "deluxe-king",
+          "data": {
+            "roomType": "deluxe-king"
+          }
+        },
+        {
+          "id": "to-twin-room",
+          "type": "scene",
+          "yaw": 98.1,
+          "pitch": -0.7,
+          "label": "Twin room",
+          "scene": "twin-room",
+          "data": {
+            "roomType": "twin"
+          }
+        },
+        {
+          "id": "to-ocean-suite",
+          "type": "scene",
+          "yaw": -79.8,
+          "pitch": -0.7,
+          "label": "Ocean suite",
+          "scene": "ocean-suite",
+          "data": {
+            "roomType": "ocean-suite"
+          }
+        },
+        {
+          "id": "to-terrace",
+          "type": "scene",
+          "yaw": -2.3,
+          "pitch": -0.8,
+          "label": "Terrace",
+          "scene": "terrace"
+        },
+        {
+          "id": "front-desk",
+          "type": "info",
+          "yaw": -104.2,
+          "pitch": -2.5,
+          "label": "Front desk",
+          "text": "Open day and night. Ask us about boat trips to the lighthouse."
+        },
+        {
+          "id": "website",
+          "type": "link",
+          "yaw": -176.2,
+          "pitch": 5.1,
+          "label": "Harbor Light website",
+          "url": "https://example.com/harbor-light"
+        }
+      ]
+    },
+    "deluxe-king": {
+      "title": "Deluxe king room",
+      "description": "A king bed against a blue wall, a desk, and a window over the harbour.",
+      "source": {
+        "type": "equirect",
+        "url": "deluxe-king.jpg",
+        "preview": "deluxe-king-preview.jpg"
+      },
+      "view": {
+        "yaw": 0,
+        "pitch": -5
+      },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "yaw": -139.9,
+          "pitch": 0,
+          "label": "Lobby",
+          "scene": "lobby"
+        },
+        {
+          "id": "about",
+          "type": "info",
+          "yaw": -63.4,
+          "pitch": -18.5,
+          "label": "Deluxe king room",
+          "text": "A king bed, a desk and a view of the harbour. 32 m².",
+          "data": {
+            "roomType": "deluxe-king"
+          }
+        }
+      ],
+      "data": {
+        "roomType": "deluxe-king"
+      }
+    },
+    "ocean-suite": {
+      "title": "Ocean suite",
+      "description": "Floor-to-ceiling windows over the bay, a sitting area and a king bed.",
+      "source": {
+        "type": "equirect",
+        "url": "ocean-suite.jpg",
+        "preview": "ocean-suite-preview.jpg"
+      },
+      "view": {
+        "yaw": 0,
+        "pitch": -5
+      },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "yaw": -134.4,
+          "pitch": -0.8,
+          "label": "Lobby",
+          "scene": "lobby"
+        },
+        {
+          "id": "about",
+          "type": "info",
+          "yaw": 104.6,
+          "pitch": -15.3,
+          "label": "Ocean suite",
+          "text": "Floor-to-ceiling windows over the bay, a sitting area and a king bed. 48 m².",
+          "data": {
+            "roomType": "ocean-suite"
+          }
+        }
+      ],
+      "data": {
+        "roomType": "ocean-suite"
+      }
+    },
+    "twin-room": {
+      "title": "Twin room",
+      "description": "Two single beds, a desk and a window onto the quiet side of the harbour.",
+      "source": {
+        "type": "equirect",
+        "url": "twin-room.jpg",
+        "preview": "twin-room-preview.jpg"
+      },
+      "view": {
+        "yaw": 0,
+        "pitch": -5
+      },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "yaw": -130.7,
+          "pitch": 0,
+          "label": "Lobby",
+          "scene": "lobby"
+        },
+        {
+          "id": "about",
+          "type": "info",
+          "yaw": -52.1,
+          "pitch": -14.7,
+          "label": "Twin room",
+          "text": "Two single beds and a quiet view of the harbour. 24 m².",
+          "data": {
+            "roomType": "twin"
+          }
+        }
+      ],
+      "data": {
+        "roomType": "twin"
+      }
+    },
+    "terrace": {
+      "title": "Terrace",
+      "description": "The roof terrace at sunset, with the lighthouse across the bay.",
+      "source": {
+        "type": "equirect",
+        "url": "terrace.jpg",
+        "preview": "terrace-preview.jpg"
+      },
+      "view": {
+        "yaw": 0,
+        "pitch": -5
+      },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "yaw": 180,
+          "pitch": -2.9,
+          "label": "Lobby",
+          "scene": "lobby"
+        },
+        {
+          "id": "lighthouse",
+          "type": "info",
+          "yaw": -24.1,
+          "pitch": 5,
+          "label": "The lighthouse",
+          "text": "The light at the end of the point gave the hotel its name."
+        }
+      ]
+    }
+  }
+}

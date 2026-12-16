@@ -40,7 +40,7 @@ createServer(async (req, res) => {
   // /nocors/… serves the same file without CORS headers, to test CORS_BLOCKED.
   const cors = !path.startsWith('/nocors/');
   if (!cors) path = path.slice('/nocors'.length);
-  if (path === '/') path = '/apps/demo/index.html';
+  if (path === '/') return void res.writeHead(302, { location: '/apps/demo/' }).end();
   const file = normalize(join(ROOT, path));
   if (!file.startsWith(ROOT + sep)) return void res.writeHead(403).end();
   let st;
