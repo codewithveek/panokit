@@ -23,6 +23,16 @@ export default defineConfig({
           testTimeout: 60000,
         },
       },
+      {
+        extends: true,
+        test: {
+          name: 'editor',
+          root: 'apps/editor',
+          include: ['test/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: 60000,
+        },
+      },
     ],
     coverage: {
       provider: 'v8',

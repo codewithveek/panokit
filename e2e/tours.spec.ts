@@ -131,6 +131,26 @@ test('hotspots can be added, changed and removed from code', async ({ page }) =>
   await expect(hotspot(page, /Gym/)).toHaveCount(0);
 });
 
+test('moving a hotspot from code keeps its element and focus', async ({ page }) => {
+  await openViewer(page);
+  await page.evaluate(() =>
+    window.pk.viewer.addHotspot({ id: 'm', type: 'info', yaw: 0, pitch: 0, label: 'Desk' }),
+  );
+  const el = hotspot(page, 'About Desk');
+  await el.focus();
+  const x0 = (await el.boundingBox())!.x;
+  const same = await page.evaluate(async () => {
+    const root = document.querySelector('#viewer')!.shadowRoot!;
+    const before = root.querySelector('[data-id="m"]');
+    window.pk.viewer.updateHotspot('m', { yaw: 10, pitch: 2 });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const after = root.querySelector('[data-id="m"]');
+    return before === after && root.activeElement === after;
+  });
+  expect(same).toBe(true);
+  await expect.poll(async () => (await el.boundingBox())!.x).toBeGreaterThan(x0 + 5);
+});
+
 test('debug mode shows yaw and pitch and copies a hotspot snippet', async ({
   page,
   context,

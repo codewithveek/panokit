@@ -95,9 +95,17 @@ export function hotspotLayer(
     update(id, patch) {
       const i = find(id);
       if (i < 0) return;
-      const it = build({ ...items[i].h, ...patch } as Hotspot);
-      items[i].el.replaceWith(it.el);
-      items[i] = it;
+      const old = items[i];
+      const hs = { ...old.h, ...patch } as Hotspot;
+      const key = (x: Hotspot) => JSON.stringify({ ...x, yaw: 0, pitch: 0 });
+      if (key(hs) === key(old.h)) {
+        // A move keeps the element, so focus, pointer capture and listeners stay.
+        old.h = hs;
+        toDir(hs.yaw, hs.pitch, old.d);
+      } else {
+        const it = (items[i] = build(hs));
+        old.el.replaceWith(it.el);
+      }
       C.request_();
     },
     remove(id) {

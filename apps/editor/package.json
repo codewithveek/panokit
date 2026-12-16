@@ -1,0 +1,37 @@
+{
+  "name": "@panokit/editor",
+  "version": "0.1.0",
+  "description": "Panokit hotspot editor: a local web app that places hotspots, sets start views and saves tour.json. Uploads nothing.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "panokit-editor": "./dist/server.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codewithveek/panokit",
+    "directory": "apps/editor"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --project editor",
+    "dev": "node dist/server.js ../demo/public/tours/harbor-light"
+  },
+  "publishConfig": {
+    "provenance": true,
+    "access": "public"
+  },
+  "dependencies": {
+    "@panokit/cli": "workspace:^"
+  },
+  "devDependencies": {
+    "panokit": "workspace:*"
+  }
+}
