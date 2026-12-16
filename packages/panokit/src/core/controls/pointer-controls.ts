@@ -104,7 +104,6 @@ export function pointerControls(C: Core, onTap: (x: number, y: number, t: number
     C.box_.classList.remove('pk-drag');
     if (!down.moved && e.timeStamp - down.t < 400) onTap(down.x, down.y, e.timeStamp);
     else if (kind === 'drag' && e.type === 'pointerup') {
-      sample(e.timeStamp);
       const v = releaseVelocity(samples, e.timeStamp);
       C.vel_.yaw = v.yaw;
       C.vel_.pitch = v.pitch;

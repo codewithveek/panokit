@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "multires",
+        "base": "t",
+        "faceSize": 1000,
+        "tileSize": 512
+      }
+    }
+  }
+}

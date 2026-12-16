@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "firstScene": "b",
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "equirect",
+        "url": "pano.jpg"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "defaults": {
+    "transition": {
+      "type": "swirl"
+    }
+  },
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "equirect",
+        "url": "pano.jpg"
+      }
+    }
+  }
+}

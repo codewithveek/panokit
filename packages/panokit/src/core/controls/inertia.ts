@@ -33,12 +33,17 @@ export interface Sample {
   pitch: number;
 }
 
-/** Release velocity from the samples of the last `windowMs` (default 100 ms). */
+/**
+ * Release velocity from the moves of the last `windowMs` (default 100 ms) before the last move.
+ * Zero when the pointer rested for longer than `windowMs` before it was released at `now`.
+ * The window ends at the last move, not at `now`, so a release that a busy main thread
+ * delivers late still flings.
+ */
 export function releaseVelocity(samples: Sample[], now: number, windowMs = 100): Velocity {
   const last = samples[samples.length - 1];
   if (!last || now - last.t > windowMs) return { yaw: 0, pitch: 0 };
   let first = last;
-  for (let i = samples.length - 1; i >= 0 && now - samples[i].t <= windowMs; i--)
+  for (let i = samples.length - 1; i >= 0 && last.t - samples[i].t <= windowMs; i--)
     first = samples[i];
   const dt = (last.t - first.t) / 1000;
   if (dt <= 0) return { yaw: 0, pitch: 0 };

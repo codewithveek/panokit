@@ -1,0 +1,122 @@
+{
+  "$schema": "https://unpkg.com/panokit/schema/tour.schema.json",
+  "version": 1,
+  "title": "Harbor Light Hotel",
+  "firstScene": "lobby",
+  "defaults": {
+    "view": {
+      "yaw": 0,
+      "pitch": 0,
+      "fov": 75
+    },
+    "limits": {
+      "pitch": [-80, 80],
+      "fov": [30, 100]
+    },
+    "autorotate": {
+      "degPerSec": 3,
+      "resumeAfterMs": 6000
+    },
+    "transition": {
+      "type": "crossfade",
+      "ms": 450
+    }
+  },
+  "scenes": {
+    "lobby": {
+      "title": "Lobby",
+      "description": "The lobby, with the front desk ahead and the bar to the right.",
+      "source": {
+        "type": "multires",
+        "base": "tiles/lobby",
+        "faceSize": 4096,
+        "tileSize": 512,
+        "formats": ["avif", "webp", "jpg"],
+        "preview": "tiles/lobby/preview.jpg",
+        "version": "3f9a1c22b0e4"
+      },
+      "view": {
+        "yaw": 20,
+        "pitch": -5
+      },
+      "hotspots": [
+        {
+          "id": "to-pool",
+          "type": "scene",
+          "scene": "pool",
+          "yaw": 140,
+          "pitch": -8,
+          "label": "Pool",
+          "targetView": {
+            "yaw": "same",
+            "fov": 80
+          },
+          "transition": {
+            "type": "zoom"
+          }
+        },
+        {
+          "id": "desk",
+          "type": "info",
+          "yaw": -30,
+          "pitch": -4,
+          "label": "Front desk",
+          "text": "Open around the clock.",
+          "image": "img/desk.jpg",
+          "link": "https://example.com/desk"
+        },
+        {
+          "id": "deluxe",
+          "type": "custom",
+          "yaw": 75,
+          "pitch": 0,
+          "label": "Deluxe King",
+          "data": {
+            "roomType": "deluxe-king"
+          },
+          "className": "room"
+        },
+        {
+          "id": "web",
+          "type": "link",
+          "yaw": -120,
+          "pitch": 10,
+          "label": "Our website",
+          "url": "https://example.com/"
+        }
+      ],
+      "data": {
+        "floor": 0
+      }
+    },
+    "pool": {
+      "title": "Pool",
+      "source": {
+        "type": "equirect",
+        "url": "pool.jpg",
+        "preview": "pool-preview.jpg",
+        "haov": 360,
+        "vaov": 180
+      },
+      "limits": {
+        "yaw": [-170, 170]
+      },
+      "hotspots": [
+        {
+          "id": "back",
+          "type": "scene",
+          "scene": "lobby",
+          "yaw": -40,
+          "pitch": -5,
+          "label": "Lobby"
+        }
+      ]
+    }
+  },
+  "plugins": {
+    "availability": {
+      "endpoint": "/api/availability"
+    },
+    "hash": {}
+  }
+}

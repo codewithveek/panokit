@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "equirect",
+        "url": "pano.jpg"
+      },
+      "hotspots": {}
+    }
+  }
+}

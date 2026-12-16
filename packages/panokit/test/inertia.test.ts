@@ -68,6 +68,15 @@ describe('release velocity', () => {
     });
   });
 
+  it('measures up to the last move when the release comes late', () => {
+    const samples = [
+      { t: 900, yaw: 0, pitch: 0 },
+      { t: 950, yaw: 5, pitch: 0 },
+      { t: 1000, yaw: 10, pitch: 0 },
+    ];
+    expect(releaseVelocity(samples, 1060).yaw).toBeCloseTo(100, 9);
+  });
+
   it('is zero with no samples or a single sample', () => {
     expect(releaseVelocity([], 0)).toEqual({ yaw: 0, pitch: 0 });
     expect(releaseVelocity([{ t: 0, yaw: 1, pitch: 1 }], 0)).toEqual({ yaw: 0, pitch: 0 });

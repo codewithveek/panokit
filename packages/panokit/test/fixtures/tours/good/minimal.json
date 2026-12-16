@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "scenes": {
+    "lobby": {
+      "source": {
+        "type": "equirect",
+        "url": "lobby.jpg"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "equirect",
+        "url": "pano.jpg"
+      },
+      "hotspots": [
+        {
+          "id": "x",
+          "type": "link",
+          "url": "javascript:alert(1)",
+          "yaw": 0,
+          "pitch": 0,
+          "label": "X"
+        }
+      ]
+    }
+  }
+}

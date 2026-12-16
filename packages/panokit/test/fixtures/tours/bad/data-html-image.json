@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "equirect",
+        "url": "data:text/html,<script>alert(1)</script>"
+      }
+    }
+  }
+}

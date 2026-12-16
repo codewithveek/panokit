@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "defaults": {
+    "autorotate": false
+  },
+  "scenes": {
+    "cube": {
+      "source": {
+        "type": "cube",
+        "front": "c/f.jpg",
+        "right": "c/r.jpg",
+        "back": "c/b.jpg",
+        "left": "c/l.jpg",
+        "up": "c/u.jpg",
+        "down": "c/d.jpg",
+        "preview": "data:image/jpeg;base64,/9j/4AAQ"
+      }
+    },
+    "partial": {
+      "source": {
+        "type": "equirect",
+        "url": "https://cdn.example.com/p.jpg",
+        "haov": 200,
+        "vaov": 90,
+        "vOffset": 10,
+        "background": "#334455",
+        "showBackground": true
+      }
+    },
+    "tiles": {
+      "source": {
+        "type": "multires",
+        "base": "../shared/tiles",
+        "faceSize": 1024,
+        "tileSize": 256,
+        "haov": 180,
+        "vaov": 90,
+        "vOffset": 22.5
+      }
+    },
+    "blob": {
+      "source": {
+        "type": "equirect",
+        "url": "blob:https://example.com/0d8f-1234"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "equirect",
+        "url": "pano.jpg"
+      },
+      "limits": {
+        "fov": [100, 30]
+      }
+    }
+  }
+}
