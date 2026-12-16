@@ -1,0 +1,8 @@
+dist
+coverage
+pnpm-lock.yaml
+apps/demo/public/fixtures
+apps/demo/public/tours/harbor-light/tiles
+**/__screenshots__
+*.png
+.changeset/*.md

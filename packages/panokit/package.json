@@ -1,0 +1,87 @@
+{
+  "name": "panokit",
+  "version": "0.1.0",
+  "description": "A tiny, dependency-free WebGL2 engine for 360° photo tours with HTML hotspots.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/dev/element.js"
+  ],
+  "keywords": [
+    "360",
+    "panorama",
+    "virtual tour",
+    "webgl2",
+    "equirectangular",
+    "cubemap",
+    "multires",
+    "web component"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codewithveek/panokit",
+    "directory": "packages/panokit"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/panokit.iife.js",
+  "jsdelivr": "./dist/panokit.iife.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./dist/dev/index.js",
+      "default": "./dist/index.js"
+    },
+    "./multires": {
+      "types": "./dist/multires.d.ts",
+      "development": "./dist/dev/multires.js",
+      "default": "./dist/multires.js"
+    },
+    "./ui": {
+      "types": "./dist/ui.d.ts",
+      "development": "./dist/dev/ui.js",
+      "default": "./dist/ui.js"
+    },
+    "./availability": {
+      "types": "./dist/availability.d.ts",
+      "development": "./dist/dev/availability.js",
+      "default": "./dist/availability.js"
+    },
+    "./gyro": {
+      "types": "./dist/gyro.d.ts",
+      "development": "./dist/dev/gyro.js",
+      "default": "./dist/gyro.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "development": "./dist/dev/element.js",
+      "default": "./dist/element.js"
+    },
+    "./hash": {
+      "types": "./dist/hash.d.ts",
+      "development": "./dist/dev/hash.js",
+      "default": "./dist/hash.js"
+    },
+    "./schema/tour.schema.json": "./schema/tour.schema.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "size": "size-limit"
+  },
+  "publishConfig": {
+    "provenance": true,
+    "access": "public"
+  },
+  "devDependencies": {
+    "@size-limit/preset-small-lib": "^12.1.0",
+    "size-limit": "^12.1.0"
+  }
+}
