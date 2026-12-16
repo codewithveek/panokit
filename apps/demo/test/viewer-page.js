@@ -15,6 +15,12 @@ if (q.has('nogl')) {
 }
 
 const { createViewer } = await import(build);
+// Modules: ?modules=multires,ui
+const modules = [];
+for (const name of (q.get('modules') || '').split(',').filter(Boolean)) {
+  const mod = await import(build.replace('index.js', name + '.js'));
+  modules.push(mod[name] || mod.default);
+}
 const events = [];
 const types = [
   'ready',
@@ -36,6 +42,7 @@ const viewer = createViewer(document.getElementById('viewer'), {
   debug: q.has('debug'),
   lang: q.get('lang') || undefined,
   wheel: q.get('wheel') || undefined,
+  modules,
 });
 for (const type of types)
   viewer.on(type, (detail) => {

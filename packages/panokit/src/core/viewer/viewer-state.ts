@@ -166,6 +166,10 @@ export interface SourceContext {
   net: NetInfo;
   /** False while the tab is hidden or the viewer is off-screen. */
   visible(): boolean;
+  /** Uploads a decoded image to a new texture with mipmaps, then frees the image. */
+  upload(img: Decoded): WebGLTexture;
+  /** Compiles a GLSL ES 3.00 program. The `#version` and float precision lines are added. */
+  program(vs: string, fs: string): WebGLProgram;
 }
 
 /** A source instance for one scene. */
@@ -182,8 +186,8 @@ export interface SourceInstance {
 /** A scene source type, registered by a module. */
 export interface SourceType {
   create(def: CustomSource, ctx: SourceContext): SourceInstance;
-  /** Preloads the coarsest level of a linked scene. */
-  preload?(def: CustomSource, ctx: Pick<SourceContext, 'load' | 'net' | 'signal'>): void;
+  /** Preloads the coarsest level of a linked scene: `prefetch` fetches files at low priority. */
+  preload?(def: CustomSource, ctx: { prefetch(url: string): void; net: NetInfo }): void;
 }
 
 export interface LoadSceneOptions {

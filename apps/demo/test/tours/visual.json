@@ -60,7 +60,8 @@
         "faceSize": 1024,
         "tileSize": 256,
         "formats": ["webp", "jpg"],
-        "preview": "../../public/fixtures/multires/preview.jpg"
+        "preview": "../../public/fixtures/multires/preview.jpg",
+        "version": "fixture"
       }
     }
   }

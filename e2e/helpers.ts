@@ -20,6 +20,8 @@ export interface OpenOptions {
   nogl?: boolean;
   lang?: string;
   wheel?: string;
+  /** Comma-separated module names, such as `multires,ui`. */
+  modules?: string;
   /** Wait for the first sharp scene. Default true. */
   wait?: boolean;
 }

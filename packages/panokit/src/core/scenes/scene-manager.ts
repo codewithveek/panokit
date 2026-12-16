@@ -1,7 +1,8 @@
 import { reducedMotion } from '../dom/dom';
 import { errorDetail, toErrorDetail, type PanokitErrorDetail } from '../events/panokit-error';
 import { equirectTex, geometry } from '../sources/equirect-source';
-import { release } from '../render/texture-pool';
+import { release, upload2D } from '../render/texture-pool';
+import { createProgram } from '../render/gl-context';
 import { preloadLinked } from './preload';
 import {
   resolveTransition,
@@ -127,6 +128,13 @@ export function createSceneManager(C: Core, D: SceneDeps): SceneManager {
       error: (code, message, url) => D.error(errorDetail(code, message, url)),
       net: D.net,
       visible: D.visible,
+      upload(img) {
+        const t = g.pool.create();
+        upload2D(g.gl, t, img, true);
+        release(img);
+        return t;
+      },
+      program: (vs, fs) => createProgram(g.gl, vs, fs),
     };
   }
 

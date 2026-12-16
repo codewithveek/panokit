@@ -48,5 +48,5 @@ export function preloadLinked(opts: {
     if (!best || angleBetween(h, opts.view) < angleBetween(best, opts.view)) best = h;
   if (!best) return;
   const src = tour.scenes[best.scene].source as CustomSource;
-  opts.sources[src.type]?.preload?.(src, { load: loader.load, net, signal });
+  opts.sources[src.type]?.preload?.(src, { prefetch: (u) => loader.prefetch(u, signal), net });
 }

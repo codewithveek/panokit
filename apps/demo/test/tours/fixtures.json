@@ -3,7 +3,16 @@
   "version": 1,
   "title": "Fixtures",
   "firstScene": "equirect",
-  "defaults": { "view": { "yaw": 0, "pitch": 0, "fov": 90 }, "transition": { "type": "none" } },
+  "defaults": {
+    "view": {
+      "yaw": 0,
+      "pitch": 0,
+      "fov": 90
+    },
+    "transition": {
+      "type": "none"
+    }
+  },
   "scenes": {
     "equirect": {
       "title": "Equirect",
@@ -81,7 +90,11 @@
         "vOffset": 22.5,
         "background": "#334455"
       },
-      "view": { "yaw": 0, "pitch": 22.5, "fov": 60 },
+      "view": {
+        "yaw": 0,
+        "pitch": 22.5,
+        "fov": 60
+      },
       "hotspots": [
         {
           "id": "home",
@@ -101,7 +114,8 @@
         "faceSize": 1024,
         "tileSize": 256,
         "formats": ["webp", "jpg"],
-        "preview": "../../public/fixtures/multires/preview.jpg"
+        "preview": "../../public/fixtures/multires/preview.jpg",
+        "version": "fixture"
       }
     }
   }
