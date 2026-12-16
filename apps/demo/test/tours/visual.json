@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../packages/panokit/schema/tour.schema.json",
+  "version": 1,
+  "title": "Visual fixtures",
+  "firstScene": "equirect",
+  "defaults": {
+    "view": {
+      "yaw": 0,
+      "pitch": 0,
+      "fov": 90
+    },
+    "transition": {
+      "type": "none"
+    }
+  },
+  "scenes": {
+    "equirect": {
+      "title": "Equirect",
+      "source": {
+        "type": "equirect",
+        "url": "../../public/fixtures/equirect.jpg",
+        "preview": "../../public/fixtures/equirect-preview.jpg"
+      }
+    },
+    "cube": {
+      "title": "Cube",
+      "source": {
+        "type": "cube",
+        "front": "../../public/fixtures/cube/front.jpg",
+        "right": "../../public/fixtures/cube/right.jpg",
+        "back": "../../public/fixtures/cube/back.jpg",
+        "left": "../../public/fixtures/cube/left.jpg",
+        "up": "../../public/fixtures/cube/up.jpg",
+        "down": "../../public/fixtures/cube/down.jpg",
+        "preview": "../../public/fixtures/equirect-preview.jpg"
+      }
+    },
+    "partial": {
+      "title": "Partial",
+      "source": {
+        "type": "equirect",
+        "url": "../../public/fixtures/partial.jpg",
+        "preview": "../../public/fixtures/partial-preview.jpg",
+        "haov": 180,
+        "vaov": 90,
+        "vOffset": 22.5,
+        "background": "#334455"
+      },
+      "view": {
+        "yaw": 0,
+        "pitch": 22.5,
+        "fov": 60
+      }
+    },
+    "multires": {
+      "title": "Multires",
+      "source": {
+        "type": "multires",
+        "base": "../../public/fixtures/multires",
+        "faceSize": 1024,
+        "tileSize": 256,
+        "formats": ["webp", "jpg"],
+        "preview": "../../public/fixtures/multires/preview.jpg"
+      }
+    }
+  }
+}

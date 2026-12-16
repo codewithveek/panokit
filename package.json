@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "pnpm --filter panokit build && pnpm --filter @panokit/cli build && pnpm --filter @panokit/editor build",
+    "build": "pnpm -r --filter \"./packages/**\" build",
     "typecheck": "pnpm -r --parallel typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -15,11 +15,12 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "size": "pnpm --filter panokit size",
-    "fixtures": "pnpm --filter @panokit/demo fixtures",
+    "fixtures": "pnpm --filter @panokit/cli build && pnpm --filter @panokit/demo fixtures",
     "e2e": "playwright test --trace off",
-    "demo": "pnpm --filter @panokit/demo start",
+    "demo": "pnpm --filter @panokit/demo dev",
     "changeset": "changeset",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm build && changeset publish",
+    "e2e:local": "playwright test --trace off --project=visual --project=chromium"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

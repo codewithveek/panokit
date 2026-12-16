@@ -63,6 +63,16 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
 
+  apps/demo:
+    dependencies:
+      panokit:
+        specifier: workspace:*
+        version: link:../../packages/panokit
+    devDependencies:
+      '@panokit/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
+
   packages/cli:
     dependencies:
       sharp:

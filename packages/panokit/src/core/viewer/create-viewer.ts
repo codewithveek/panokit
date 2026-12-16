@@ -567,7 +567,9 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
 
   // ---- input -----------------------------------------------------------------------------
   let lastTap = { t: -1e9, x: 0, y: 0 };
-  const dbg = __DEV__ && opts.debug && h('div', { class: 'pk-dbg', 'aria-hidden': 'true' });
+  // Debug mode (dev build only): frames drawn per second, and yaw and pitch under the pointer.
+  const dbg =
+    __DEV__ && opts.debug ? { pos: h('span'), fps: h('span', { class: 'pk-fps' }) } : null;
   const pointAt = (x: number, y: number) => {
     const d = [0, 0, 0];
     unproject(C.rot_, C.f_, C.w_, C.h_, x, y, d);
@@ -584,7 +586,7 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
         label: '',
       };
       void navigator.clipboard?.writeText(JSON.stringify(snippet)).catch(() => {});
-      dbg.textContent = JSON.stringify(snippet) + ' · ' + t('copied');
+      dbg.pos.textContent = JSON.stringify(snippet) + ' · ' + t('copied');
     }
     if (time - lastTap.t < 300 && Math.hypot(x - lastTap.x, y - lastTap.y) < 30) {
       lastTap.t = -1e9;
@@ -601,11 +603,31 @@ export function createViewer(el: HTMLElement, options: ViewerOptions = {}): View
     hintOff = C.timer_(() => hint.classList.remove('pk-on'), 1500);
   });
   if (__DEV__ && dbg) {
-    box.append(dbg);
+    const panel = h('div', { class: 'pk-dbg' }, dbg.fps, ' · ', dbg.pos);
+    Object.assign(panel.style, {
+      position: 'absolute',
+      left: '8px',
+      bottom: '8px',
+      padding: '4px 8px',
+      font: '12px/1.4 monospace',
+      color: '#fff',
+      background: 'rgba(0,0,0,.7)',
+      pointerEvents: 'none',
+    });
+    box.append(panel);
+    let n0 = 0;
+    const tick = (): void => {
+      const n = sched.frames();
+      dbg.fps.textContent = `${n - n0} frames/s`;
+      dbg.fps.dataset.fps = String(n - n0);
+      n0 = n;
+      C.timer_(tick, 1000);
+    };
+    tick();
     C.listen_(canvas, 'pointermove', (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       const d = pointAt(e.clientX - r.left, e.clientY - r.top);
-      dbg.textContent = `yaw ${dirYaw(d[0], d[2]).toFixed(1)} pitch ${dirPitch(d[0], d[1], d[2]).toFixed(1)}`;
+      dbg.pos.textContent = `yaw ${dirYaw(d[0], d[2]).toFixed(1)} pitch ${dirPitch(d[0], d[1], d[2]).toFixed(1)}`;
     });
   }
 

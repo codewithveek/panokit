@@ -227,9 +227,35 @@ describe('limits', () => {
     const v = { yaw: 100, pitch: 0, fov: 70 };
     clampView(v, { ...full, yaw: [-90, 90] }, W, H);
     expect(v.yaw).toBe(90);
+    // An empty range gives its midpoint rather than jumping between the ends.
+    clampView(v, { ...full, yaw: [20, 10] }, W, H);
+    expect(v.yaw).toBe(15);
   });
 
-  it('keeps the view inside a partial panorama', () => {
+  /** Yaw and pitch of the four corners and four edge midpoints of a view. */
+  function edges(v: { yaw: number; pitch: number; fov: number }, w = W, h = H) {
+    const rot = new Float64Array(9);
+    rotation(v.yaw, v.pitch, rot);
+    const f = focal(v.fov, w, h);
+    const out: { yaw: number; pitch: number }[] = [];
+    const d = [0, 0, 0];
+    for (const [x, y] of [
+      [0, 0],
+      [w, 0],
+      [0, h],
+      [w, h],
+      [w / 2, 0],
+      [w / 2, h],
+      [0, h / 2],
+      [w, h / 2],
+    ]) {
+      unproject(rot, f, w, h, x, y, d);
+      out.push({ yaw: dirYaw(d[0], d[2]), pitch: dirPitch(d[0], d[1], d[2]) });
+    }
+    return out;
+  }
+
+  it('keeps the whole view, corners included, inside a partial panorama', () => {
     const lim: ViewLimits = {
       ...full,
       pitch: [-90, 90],
@@ -237,16 +263,37 @@ describe('limits', () => {
       vaov: 90,
       vOffset: 10,
     };
-    const v = { yaw: 170, pitch: 80, fov: 60 };
+    for (const want of [
+      { yaw: 170, pitch: 80, fov: 60 },
+      { yaw: -170, pitch: -80, fov: 60 },
+      { yaw: 170, pitch: -80, fov: 150 },
+      { yaw: 0, pitch: 0, fov: 100 },
+    ]) {
+      const v = { ...want };
+      clampView(v, lim, W, H);
+      const e = edges(v);
+      for (const p of e) {
+        expect(p.yaw).toBeGreaterThanOrEqual(-90 - 1e-6);
+        expect(p.yaw).toBeLessThanOrEqual(90 + 1e-6);
+        expect(p.pitch).toBeGreaterThanOrEqual(10 - 45 - 1e-6);
+        expect(p.pitch).toBeLessThanOrEqual(10 + 45 + 1e-6);
+      }
+      // Pushed against the edge it was moved towards, not further.
+      if (Math.abs(want.yaw) > 90)
+        expect(Math.max(...e.map((p) => Math.abs(p.yaw)))).toBeCloseTo(90, 3);
+      if (Math.abs(want.pitch) > 60)
+        expect(Math.max(...e.map((p) => Math.abs(p.pitch - 10)))).toBeCloseTo(45, 3);
+    }
+  });
+
+  it('narrows the fov when the corners of a pitched view stick out', () => {
+    const lim: ViewLimits = { ...full, pitch: [-90, 90], haov: 100, vaov: 120, vOffset: 0 };
+    const v = { yaw: 0, pitch: 30, fov: 100 };
     clampView(v, lim, W, H);
-    const [hh, vh] = halfFovs(v.fov, W, H);
-    expect(v.yaw + hh).toBeCloseTo(90, 9);
-    expect(v.pitch + vh).toBeCloseTo(10 + 45, 9);
-    const v2 = { yaw: -170, pitch: -80, fov: 60 };
-    clampView(v2, lim, W, H);
-    const [hh2, vh2] = halfFovs(v2.fov, W, H);
-    expect(v2.yaw - hh2).toBeCloseTo(-90, 9);
-    expect(v2.pitch - vh2).toBeCloseTo(10 - 45, 9);
+    expect(v.fov).toBeLessThan(83);
+    const e = edges(v);
+    expect(Math.max(...e.map((p) => Math.abs(p.yaw)))).toBeCloseTo(50, 3);
+    for (const p of e) expect(Math.abs(p.pitch)).toBeLessThanOrEqual(60 + 1e-6);
   });
 
   it('narrows the fov so the view fits a small partial panorama', () => {

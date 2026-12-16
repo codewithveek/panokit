@@ -181,7 +181,9 @@ export function createSceneManager(C: Core, D: SceneDeps): SceneManager {
     if (trans) end();
     prev = cur;
     cur = s;
-    C.view_ = s.view_;
+    // A silent reload (after a context restore) keeps the live view, which may have moved.
+    if (silent) s.view_ = C.view_;
+    else C.view_ = s.view_;
     C.lim_ = s.lim_;
     C.vel_.yaw = C.vel_.pitch = 0;
     C.sync_();

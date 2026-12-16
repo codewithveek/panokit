@@ -1,0 +1,43 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/** WebGL through SwiftShader, so screenshots are the same on every machine. */
+const swiftshader = [
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  '--ignore-gpu-blocklist',
+];
+const CI = !!process.env.CI;
+
+export default defineConfig({
+  testDir: 'e2e',
+  snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
+  fullyParallel: true,
+  forbidOnly: CI,
+  retries: CI ? 1 : 0,
+  workers: CI ? 2 : undefined,
+  reporter: CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: 'http://localhost:4173', trace: 'off' },
+  expect: {
+    // PRD: screenshots match the baseline within 0.5% of pixels.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.005, animations: 'disabled', caret: 'hide' },
+  },
+  webServer: {
+    command: 'node scripts/serve.mjs 4173',
+    url: 'http://localhost:4173/apps/demo/test/viewer.html',
+    reuseExistingServer: !CI,
+  },
+  projects: [
+    {
+      name: 'visual',
+      testMatch: /visual\/.*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: swiftshader } },
+    },
+    {
+      name: 'chromium',
+      testIgnore: /visual\//,
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: swiftshader } },
+    },
+    { name: 'firefox', testIgnore: /visual\//, use: devices['Desktop Firefox'] },
+    { name: 'webkit', testIgnore: /visual\//, use: devices['Desktop Safari'] },
+  ],
+});

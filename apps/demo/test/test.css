@@ -1,0 +1,23 @@
+html,
+body {
+  margin: 0;
+  background: #fff;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#viewer {
+  width: 640px;
+  height: 400px;
+}
+body.full #viewer {
+  width: 100vw;
+  height: 100vh;
+}
