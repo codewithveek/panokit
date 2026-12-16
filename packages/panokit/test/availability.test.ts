@@ -29,6 +29,23 @@ describe('availability dates', () => {
     expect(today('UTC', now)).toBe('2026-12-31');
   });
 
+  it('gives today in Lagos, Los Angeles and Kiritimati (UTC+1, UTC-8/-7, UTC+14)', () => {
+    // One instant, three calendar dates.
+    const now = new Date(Date.UTC(2026, 6, 15, 10, 30));
+    expect(today('Africa/Lagos', now)).toBe('2026-07-15');
+    expect(today('America/Los_Angeles', now)).toBe('2026-07-15');
+    expect(today('Pacific/Kiritimati', now)).toBe('2026-07-16');
+    const late = new Date(Date.UTC(2026, 6, 15, 5, 0));
+    expect(today('America/Los_Angeles', late)).toBe('2026-07-14');
+    expect(today('Pacific/Kiritimati', late)).toBe('2026-07-15');
+    // The spring change in Los Angeles: 2:00 PST becomes 3:00 PDT on 8 March 2026.
+    expect(today('America/Los_Angeles', new Date(Date.UTC(2026, 2, 9, 6, 59)))).toBe('2026-03-08');
+    expect(today('America/Los_Angeles', new Date(Date.UTC(2026, 2, 9, 7, 0)))).toBe('2026-03-09');
+    // The earliest check-out is the day after; date maths never depends on the time zone.
+    for (const tz of ['Africa/Lagos', 'America/Los_Angeles', 'Pacific/Kiritimati'])
+      expect(nights(today(tz, now), addDays(today(tz, now), 1))).toBe(1);
+  });
+
   it('formats a date range in the language', () => {
     expect(dateRange('en-GB', '2026-12-24', '2026-12-26')).toMatch(/^24\s?–\s?26 Dec$/);
     expect(dateRange('fr', '2026-12-30', '2027-01-02')).toMatch(
