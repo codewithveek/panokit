@@ -1,7 +1,7 @@
 {
   "name": "panokit",
   "version": "0.1.0",
-  "description": "A tiny, dependency-free WebGL2 engine for 360° photo tours with HTML hotspots.",
+  "description": "A tiny, dependency-free WebGL2 engine for 360\u00b0 photo tours with HTML hotspots.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -72,7 +72,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsup",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "size": "size-limit"
   },

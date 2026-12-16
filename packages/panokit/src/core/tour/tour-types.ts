@@ -85,6 +85,10 @@ export interface MultiresSource {
   preview?: string;
   /** Content hash, added to tile URLs as `?v=`. */
   version?: string;
+  /** Angles of a partial panorama, as for `equirect`. Tiles outside it are black. */
+  haov?: number;
+  vaov?: number;
+  vOffset?: number;
 }
 
 /** A source of a type registered by a module. */

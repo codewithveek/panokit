@@ -85,7 +85,8 @@ export function entryView(
 /** Limits of a scene from the tour defaults, the scene and its source. */
 export function sceneLimits(tour: Tour, def: Scene): ViewLimits {
   const l = { ...tour.defaults?.limits, ...def.limits };
-  const e = (def.source.type === 'equirect' ? def.source : {}) as Partial<EquirectSource>;
+  // Equirect and multires sources may be partial.
+  const e = def.source as Partial<EquirectSource>;
   return {
     yaw: l.yaw,
     pitch: l.pitch || [-90, 90],
@@ -155,7 +156,7 @@ export function createSceneManager(C: Core, D: SceneDeps): SceneManager {
         .load(src.preview, { priority: 'high', signal: s.abort_.signal })
         .then(async (img) => {
           if (s.abort_.signal.aborted) return release(img);
-          const geo = geometry(src.type === 'equirect' ? (src as EquirectSource) : undefined);
+          const geo = geometry(src as EquirectSource);
           const t = await equirectTex(
             { gl: g.gl, textures: g.pool, error: () => {} },
             img,

@@ -1,4 +1,4 @@
-import { dirFace, faceDir, FACES, type Face } from './cube-math';
+import { dirFace, faceDir, type Face } from './cube-math.ts';
 
 /** An RGB image in memory. `data` may live in a SharedArrayBuffer. */
 export interface Raster {
@@ -77,7 +77,12 @@ const SUB = [0.25, 0.75];
  * on every side (so tiles cut from it overlap their neighbours). Samples a 2×2 grid per pixel.
  * Returns RGB data of (size + 2·border)² pixels.
  */
-export function renderFace(src: Source, face: Face, size: number, border = 0): Uint8Array {
+export function renderFace(
+  src: Source,
+  face: Face,
+  size: number,
+  border = 0,
+): Uint8Array<ArrayBuffer> {
   const n = size + 2 * border;
   const out = new Uint8Array(n * n * 3);
   const d = new Float64Array(3);
@@ -99,17 +104,26 @@ export function renderFace(src: Source, face: Face, size: number, border = 0): U
   return out;
 }
 
-/** Renders a full equirect of `width` × `height` from any source, with 2×2 samples per pixel. */
-export function renderEquirect(src: Source, width: number, height: number): Uint8Array {
+/**
+ * Renders an equirect of `width` × `height` from any source, with 2×2 samples per pixel.
+ * `geo` gives the angles it covers: the full sphere by default, or part of it.
+ */
+export function renderEquirect(
+  src: Source,
+  width: number,
+  height: number,
+  geo: EquirectGeometry = FULL,
+): Uint8Array {
   const out = new Uint8Array(width * height * 3);
   const acc = new Float64Array(3);
+  const rad = Math.PI / 180;
   for (let j = 0; j < height; j++) {
     for (let i = 0; i < width; i++) {
       acc.fill(0);
       for (const sy of SUB)
         for (const sx of SUB) {
-          const yaw = ((i + sx) / width - 0.5) * 2 * Math.PI;
-          const pitch = (0.5 - (j + sy) / height) * Math.PI;
+          const yaw = ((i + sx) / width - 0.5) * geo.haov * rad;
+          const pitch = ((0.5 - (j + sy) / height) * geo.vaov + geo.vOffset) * rad;
           const c = Math.cos(pitch);
           sample(src, c * Math.sin(yaw), Math.sin(pitch), -c * Math.cos(yaw), acc);
         }
@@ -121,5 +135,3 @@ export function renderEquirect(src: Source, width: number, height: number): Uint
   }
   return out;
 }
-
-export { FACES };

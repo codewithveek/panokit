@@ -27,8 +27,10 @@
     "directory": "packages/cli"
   },
   "scripts": {
-    "build": "rm -rf dist && tsup",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --project cli",
+    "bench": "node scripts/bench-tile.mjs"
   },
   "publishConfig": {
     "provenance": true,
