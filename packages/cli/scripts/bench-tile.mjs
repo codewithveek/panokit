@@ -10,16 +10,20 @@ const dir = mkdtempSync(join(tmpdir(), 'panokit-bench-'));
 try {
   const input = join(dir, 'big.jpg');
   const fixtures = join(dir, 'fx');
-  execFileSync(process.execPath, ['dist/cli.js', 'fixture', '--out', fixtures, '--size', '2048'], {
-    stdio: 'inherit',
-  });
+  execFileSync(
+    process.execPath,
+    ['bin/panokit.js', 'fixture', '--out', fixtures, '--size', '2048'],
+    {
+      stdio: 'inherit',
+    },
+  );
   await sharp(join(fixtures, 'equirect.jpg'), { limitInputPixels: false })
     .resize(12000, 6000, { kernel: 'lanczos3' })
     .jpeg({ quality: 90 })
     .toFile(input);
   if (!existsSync(input)) throw new Error('no input');
   const t0 = performance.now();
-  execFileSync(process.execPath, ['dist/cli.js', 'tile', input, '--out', join(dir, 'tiles')], {
+  execFileSync(process.execPath, ['bin/panokit.js', 'tile', input, '--out', join(dir, 'tiles')], {
     stdio: ['ignore', 'ignore', 'inherit'],
   });
   const s = (performance.now() - t0) / 1000;

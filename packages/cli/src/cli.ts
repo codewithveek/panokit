@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { basename, dirname, extname, join } from 'node:path';
 import { tileCommand } from './commands/tile.ts';
@@ -122,14 +121,3 @@ export async function main(argv: string[]): Promise<number> {
       throw new Error(`Unknown command "${cmd}". Run panokit --help.`);
   }
 }
-
-// Run when started as a program, not when imported by tests.
-const self = process.argv[1] && import.meta.url.endsWith(basename(process.argv[1]));
-if (self)
-  main(process.argv.slice(2)).then(
-    (code) => (process.exitCode = code),
-    (err: Error) => {
-      process.stderr.write(`panokit: ${err.message}\n`);
-      process.exitCode = 2;
-    },
-  );
