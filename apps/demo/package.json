@@ -1,0 +1,18 @@
+{
+  "name": "@panokit/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Harbor Light hotel demo, mock availability server and browser test pages",
+  "type": "module",
+  "scripts": {
+    "fixtures": "panokit fixture --out public/fixtures && node scripts/make-harbor-light.mjs",
+    "dev": "node ../../scripts/serve.mjs"
+  },
+  "dependencies": {
+    "panokit": "workspace:*"
+  },
+  "devDependencies": {
+    "@panokit/cli": "workspace:*",
+    "sharp": "^0.35.6"
+  }
+}

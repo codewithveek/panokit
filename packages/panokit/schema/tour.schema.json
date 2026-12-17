@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/panokit/schema/tour.schema.json",
+  "title": "Panokit tour",
+  "description": "A Panokit tour.json file, version 1. All angles are in degrees.",
+  "type": "object",
+  "required": ["version", "scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1, "description": "Format version." },
+    "title": { "type": "string" },
+    "firstScene": {
+      "type": "string",
+      "description": "Id of the first scene. Default: the first scene in `scenes`."
+    },
+    "defaults": { "$ref": "#/$defs/defaults" },
+    "scenes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/scene" }
+    },
+    "plugins": {
+      "type": "object",
+      "description": "Plugins the tour uses, by name, with their settings. `<pano-tour>` loads them on demand.",
+      "properties": {
+        "availability": {
+          "type": "object",
+          "description": "panokit/availability: a date bar, availability badges and a Book button.",
+          "properties": {
+            "endpoint": {
+              "$ref": "#/$defs/url",
+              "description": "GET {endpoint}?roomTypes=a,b&checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD answers with availability by room type. Relative to the page."
+            },
+            "bookingUrl": {
+              "type": "string",
+              "pattern": "^(https?:|[./?A-Za-z0-9_-])",
+              "description": "Opened in a new tab by the Book button, with {roomType}, {checkIn} and {checkOut} filled in. Relative to the page; only http(s) pages open."
+            },
+            "timeZone": {
+              "type": "string",
+              "description": "The hotel's IANA time zone, such as Africa/Lagos. The earliest check-in is today there."
+            }
+          },
+          "required": ["endpoint"],
+          "additionalProperties": false
+        },
+        "gyro": {
+          "type": ["boolean", "object"],
+          "description": "panokit/gyro: look around by turning the phone."
+        },
+        "hash": {
+          "type": ["boolean", "object"],
+          "description": "panokit/hash: keeps the scene in the URL hash, so Back returns to the previous scene."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+    "url": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A relative URL, or an http(s) URL. Images may also be blob: or data:image/ URLs.",
+      "not": {
+        "pattern": "^\\s*(?![Hh][Tt][Tt][Pp][Ss]?:|[Dd][Aa][Tt][Aa]:[Ii][Mm][Aa][Gg][Ee]/|[Bb][Ll][Oo][Bb]:)[A-Za-z][A-Za-z0-9+.-]*:"
+      }
+    },
+    "linkUrl": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A relative URL, or an http(s) URL.",
+      "not": { "pattern": "^\\s*(?![Hh][Tt][Tt][Pp][Ss]?:)[A-Za-z][A-Za-z0-9+.-]*:" }
+    },
+    "yaw": { "type": "number", "minimum": -360, "maximum": 360 },
+    "pitch": { "type": "number", "minimum": -90, "maximum": 90 },
+    "fov": { "type": "number", "minimum": 1, "maximum": 179 },
+    "range": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[min, max]"
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "yaw": { "$ref": "#/$defs/yaw" },
+        "pitch": { "$ref": "#/$defs/pitch" },
+        "fov": { "$ref": "#/$defs/fov", "description": "Field of view across the shorter side." }
+      }
+    },
+    "targetView": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "yaw": {
+          "oneOf": [{ "$ref": "#/$defs/yaw" }, { "const": "same" }],
+          "description": "\"same\" keeps the current direction."
+        },
+        "pitch": { "$ref": "#/$defs/pitch" },
+        "fov": { "$ref": "#/$defs/fov" }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "yaw": { "$ref": "#/$defs/range" },
+        "pitch": { "$ref": "#/$defs/range" },
+        "fov": { "$ref": "#/$defs/range" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["crossfade", "fade", "zoom", "none"] },
+        "ms": { "type": "number", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view": { "$ref": "#/$defs/view" },
+        "limits": { "$ref": "#/$defs/limits" },
+        "autorotate": {
+          "oneOf": [
+            { "const": false },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "degPerSec": { "type": "number" },
+                "resumeAfterMs": { "type": "number", "minimum": 0 }
+              }
+            }
+          ]
+        },
+        "transition": { "$ref": "#/$defs/transition" }
+      }
+    },
+    "partial": {
+      "properties": {
+        "haov": { "type": "number", "minimum": 1, "maximum": 360 },
+        "vaov": { "type": "number", "minimum": 1, "maximum": 180 },
+        "vOffset": { "type": "number", "minimum": -90, "maximum": 90 }
+      }
+    },
+    "pow2": {
+      "type": "integer",
+      "enum": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]
+    },
+    "source": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "type": "string" }, "preview": { "$ref": "#/$defs/url" } },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "equirect" } } },
+          "then": {
+            "$ref": "#/$defs/partial",
+            "required": ["url"],
+            "properties": {
+              "url": { "$ref": "#/$defs/url" },
+              "background": { "type": "string" },
+              "showBackground": { "type": "boolean" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "cube" } } },
+          "then": {
+            "required": ["front", "right", "back", "left", "up", "down"],
+            "properties": {
+              "front": { "$ref": "#/$defs/url" },
+              "right": { "$ref": "#/$defs/url" },
+              "back": { "$ref": "#/$defs/url" },
+              "left": { "$ref": "#/$defs/url" },
+              "up": { "$ref": "#/$defs/url" },
+              "down": { "$ref": "#/$defs/url" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "multires" } } },
+          "then": {
+            "$ref": "#/$defs/partial",
+            "required": ["base", "faceSize", "tileSize"],
+            "properties": {
+              "base": {
+                "$ref": "#/$defs/url",
+                "description": "Tiles are at {base}/{level}/{face}/{y}_{x}.{ext}."
+              },
+              "faceSize": { "$ref": "#/$defs/pow2" },
+              "tileSize": { "$ref": "#/$defs/pow2" },
+              "formats": {
+                "type": "array",
+                "items": { "enum": ["avif", "webp", "jpg", "png"] },
+                "minItems": 1
+              },
+              "version": { "type": "string" }
+            }
+          }
+        }
+      ]
+    },
+    "hotspot": {
+      "type": "object",
+      "required": ["id", "type", "yaw", "pitch", "label"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["scene", "info", "link", "custom"] },
+        "yaw": { "$ref": "#/$defs/yaw" },
+        "pitch": { "$ref": "#/$defs/pitch" },
+        "label": { "type": "string", "description": "Accessible name and visible label." },
+        "data": { "type": "object", "description": "Free-form data for plugins." },
+        "className": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "scene" } } },
+          "then": {
+            "required": ["scene"],
+            "properties": {
+              "scene": { "$ref": "#/$defs/id" },
+              "targetView": { "$ref": "#/$defs/targetView" },
+              "transition": { "$ref": "#/$defs/transition" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "info" } } },
+          "then": {
+            "properties": {
+              "text": { "type": "string" },
+              "image": { "$ref": "#/$defs/url" },
+              "link": { "$ref": "#/$defs/linkUrl" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "link" } } },
+          "then": { "required": ["url"], "properties": { "url": { "$ref": "#/$defs/linkUrl" } } }
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "description": {
+          "type": "string",
+          "description": "Read by screen readers when the scene opens."
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "view": { "$ref": "#/$defs/view" },
+        "limits": { "$ref": "#/$defs/limits" },
+        "hotspots": { "type": "array", "items": { "$ref": "#/$defs/hotspot" } },
+        "data": { "type": "object" }
+      }
+    }
+  }
+}

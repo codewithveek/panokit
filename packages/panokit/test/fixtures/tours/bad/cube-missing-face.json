@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "cube",
+        "front": "f.jpg",
+        "right": "r.jpg",
+        "back": "b.jpg",
+        "left": "l.jpg",
+        "up": "u.jpg"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- A strict policy: the viewer must work without inline scripts, inline styles or eval. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:4173"
+    />
+    <title>Panokit test page</title>
+    <link rel="stylesheet" href="test.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Panokit test page</h1>
+      <div id="viewer"></div>
+    </main>
+    <script type="module" src="viewer-page.js"></script>
+  </body>
+</html>

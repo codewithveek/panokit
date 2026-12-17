@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "defaults": {
+    "view": {
+      "fov": 0
+    }
+  },
+  "scenes": {
+    "a": {
+      "source": {
+        "type": "equirect",
+        "url": "pano.jpg"
+      },
+      "view": {
+        "pitch": 120
+      },
+      "hotspots": [
+        {
+          "id": "x",
+          "type": "info",
+          "yaw": 400,
+          "pitch": 0,
+          "label": "X"
+        }
+      ]
+    }
+  }
+}

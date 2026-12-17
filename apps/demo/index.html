@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'"
+    />
+    <title>Harbor Light Hotel · Panokit demo</title>
+    <link rel="stylesheet" href="demo.css" />
+    <script type="module" src="../../packages/panokit/dist/element.js"></script>
+  </head>
+  <body>
+    <header>
+      <p class="brand">Harbor Light Hotel</p>
+      <nav aria-label="Demo">
+        <a href="https://github.com/codewithveek/panokit">Panokit on GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Look around before you book</h1>
+      <p class="lead">
+        Walk from the lobby to the rooms and the roof terrace. Choose your dates to see which rooms
+        are free.
+      </p>
+      <pano-tour src="public/tours/harbor-light/tour.json"></pano-tour>
+      <section aria-labelledby="how">
+        <h2 id="how">How this page embeds the tour</h2>
+        <pre><code>&lt;script type="module" src="panokit/dist/element.js"&gt;&lt;/script&gt;
+&lt;pano-tour src="/tours/harbor-light/tour.json"&gt;&lt;/pano-tour&gt;</code></pre>
+        <p>
+          The images are painted by a script, so the demo has no photos. The availability shown is
+          mock data from <code>apps/demo/server/routes.mjs</code>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

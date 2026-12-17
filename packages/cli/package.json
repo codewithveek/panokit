@@ -1,0 +1,43 @@
+{
+  "name": "@panokit/cli",
+  "version": "0.1.0",
+  "description": "Panokit tile generator: turns a 360° photo into multires tiles, previews and a tour.json scene. No Python needed.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "panokit": "./bin/panokit.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codewithveek/panokit",
+    "directory": "packages/cli"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --project cli",
+    "bench": "node scripts/bench-tile.mjs"
+  },
+  "publishConfig": {
+    "provenance": true,
+    "access": "public"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

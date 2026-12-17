@@ -1,0 +1,75 @@
+:root {
+  --ink: #15181d;
+  --muted: #4a5260;
+  --paper: #f6f3ee;
+  --accent: #b5402f;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    17px/1.55 Georgia,
+    'Times New Roman',
+    serif;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 24px;
+}
+.brand {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+a {
+  color: var(--accent);
+}
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+h1 {
+  margin: 24px 0 8px;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.15;
+}
+.lead {
+  max-width: 60ch;
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+pano-tour {
+  height: min(70vh, 680px);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px #0003;
+  --pano-accent: #b5402f;
+  --pano-radius: 10px;
+  --pano-font: system-ui, sans-serif;
+}
+section {
+  max-width: 70ch;
+  margin-top: 40px;
+}
+pre {
+  overflow-x: auto;
+  padding: 16px;
+  border-radius: 10px;
+  background: #15181d;
+  color: #f6f3ee;
+  font-size: 14px;
+}
+code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}

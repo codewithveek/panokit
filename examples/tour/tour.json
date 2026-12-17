@@ -1,0 +1,87 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/panokit@0/schema/tour.schema.json",
+  "version": 1,
+  "title": "Harbor Light Hotel",
+  "firstScene": "lobby",
+  "defaults": {
+    "view": { "fov": 80 },
+    "limits": { "fov": [30, 100] },
+    "transition": { "type": "crossfade", "ms": 450 }
+  },
+  "scenes": {
+    "lobby": {
+      "title": "Lobby",
+      "description": "A high lobby with tall windows over the harbour.",
+      "source": { "type": "equirect", "url": "lobby.jpg", "preview": "lobby-preview.jpg" },
+      "hotspots": [
+        {
+          "id": "to-room",
+          "type": "scene",
+          "yaw": 63.1,
+          "pitch": -0.7,
+          "label": "Deluxe king room",
+          "scene": "room",
+          "targetView": { "yaw": 0, "pitch": -5 }
+        },
+        {
+          "id": "to-terrace",
+          "type": "scene",
+          "yaw": -2.3,
+          "pitch": -0.8,
+          "label": "Terrace",
+          "scene": "terrace"
+        },
+        {
+          "id": "front-desk",
+          "type": "info",
+          "yaw": -104.2,
+          "pitch": -2.5,
+          "label": "Front desk",
+          "text": "Open day and night."
+        }
+      ]
+    },
+    "room": {
+      "title": "Deluxe king room",
+      "source": {
+        "type": "equirect",
+        "url": "deluxe-king.jpg",
+        "preview": "deluxe-king-preview.jpg"
+      },
+      "view": { "yaw": 0, "pitch": -5 },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "yaw": -139.9,
+          "pitch": 0,
+          "label": "Lobby",
+          "scene": "lobby"
+        }
+      ]
+    },
+    "terrace": {
+      "title": "Terrace",
+      "source": { "type": "equirect", "url": "terrace.jpg", "preview": "terrace-preview.jpg" },
+      "view": { "yaw": 0, "pitch": -5 },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "yaw": 180,
+          "pitch": -2.9,
+          "label": "Lobby",
+          "scene": "lobby"
+        },
+        {
+          "id": "lighthouse",
+          "type": "info",
+          "yaw": -24.1,
+          "pitch": 5,
+          "label": "The lighthouse",
+          "text": "The light at the end of the point gave the hotel its name."
+        }
+      ]
+    }
+  }
+}

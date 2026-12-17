@@ -1,0 +1,78 @@
+{
+  "not-an-object": {
+    "check": ["tour: expected an object"],
+    "schema": true
+  },
+  "no-scenes": {
+    "check": ["scenes: expected at least one scene"],
+    "schema": true
+  },
+  "wrong-version": {
+    "check": ["version: expected 1"],
+    "schema": true
+  },
+  "javascript-link": {
+    "check": ["scenes.a.hotspots[0].url: URL scheme not allowed"],
+    "schema": true
+  },
+  "data-html-image": {
+    "check": ["scenes.a.source.url: URL scheme not allowed"],
+    "schema": true
+  },
+  "info-link-scheme": {
+    "check": ["scenes.a.hotspots[0].link: URL scheme not allowed"],
+    "schema": true
+  },
+  "missing-target": {
+    "check": ["scenes.a.hotspots[0].scene: no scene \"nope\""],
+    "schema": false
+  },
+  "duplicate-hotspot-ids": {
+    "check": ["scenes.a.hotspots[1].id: duplicate id \"x\""],
+    "schema": false
+  },
+  "angles-out-of-range": {
+    "check": [
+      "scenes.a.view.pitch: expected a number from -90 to 90",
+      "scenes.a.hotspots[0].yaw: expected a number from -360 to 360",
+      "defaults.view.fov: expected a number from 1 to 179"
+    ],
+    "schema": true
+  },
+  "multires-not-power-of-2": {
+    "check": ["scenes.a.source.faceSize: expected a power of 2"],
+    "schema": true
+  },
+  "first-scene-missing": {
+    "check": ["firstScene: no scene \"b\""],
+    "schema": false
+  },
+  "unknown-hotspot-type": {
+    "check": ["scenes.a.hotspots[0].type: expected one of scene, info, link, custom"],
+    "schema": true
+  },
+  "missing-label": {
+    "check": ["scenes.a.hotspots[0].label: expected a string"],
+    "schema": true
+  },
+  "no-source": {
+    "check": ["scenes.a.source: expected a source with a type"],
+    "schema": true
+  },
+  "bad-limits": {
+    "check": ["scenes.a.limits.fov: expected [min, max]"],
+    "schema": false
+  },
+  "bad-transition": {
+    "check": ["defaults.transition.type: expected one of crossfade, fade, zoom, none"],
+    "schema": true
+  },
+  "hotspots-not-a-list": {
+    "check": ["scenes.a.hotspots: expected a list"],
+    "schema": true
+  },
+  "cube-missing-face": {
+    "check": ["scenes.a.source.down: expected a URL"],
+    "schema": true
+  }
+}

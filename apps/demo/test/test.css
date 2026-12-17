@@ -1,0 +1,37 @@
+html,
+body {
+  margin: 0;
+  background: #fff;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#viewer {
+  width: 640px;
+  height: 400px;
+}
+body.full #viewer {
+  width: 100vw;
+  height: 100vh;
+}
+pano-tour {
+  width: 640px;
+  height: 400px;
+}
+/* Styles through ::part(), switched on by the browser tests. */
+body.parts #viewer::part(card) {
+  outline: 5px solid rgb(255, 0, 0);
+}
+body.parts #viewer::part(hotspot) {
+  outline: 5px solid rgb(0, 255, 0);
+}
+body.parts #viewer::part(controls) {
+  outline: 5px solid rgb(0, 0, 255);
+}

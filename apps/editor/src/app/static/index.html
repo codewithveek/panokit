@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'"
+    />
+    <meta name="editor-token" content="__EDITOR_TOKEN__" />
+    <title>Panokit editor</title>
+    <link rel="stylesheet" href="editor.css" />
+    <script type="module" src="editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Panokit editor</h1>
+      <label class="title">Tour title <input id="tour-title" autocomplete="off" /></label>
+      <p id="status" role="status"></p>
+      <button id="preview" type="button" aria-pressed="false">Preview</button>
+      <button id="save" type="button" class="primary">Save tour.json</button>
+    </header>
+    <main>
+      <nav aria-label="Tour scenes">
+        <h2 id="scenes-h">Scenes</h2>
+        <ul id="scenes"></ul>
+        <details id="add-scene">
+          <summary>Add a scene from a 360° photo</summary>
+          <form id="scene-form">
+            <label
+              >Photo
+              <input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp,.tif,.tiff" required
+            /></label>
+            <label
+              >Scene id <input name="id" pattern="[A-Za-z0-9_-]+" required autocomplete="off"
+            /></label>
+            <label>Title <input name="title" autocomplete="off" /></label>
+            <label class="check"
+              ><input name="tiles" type="checkbox" checked /> Make tiles (best for large
+              photos)</label
+            >
+            <button type="submit">Add scene</button>
+          </form>
+        </details>
+        <details id="settings">
+          <summary>Tour settings</summary>
+          <div id="settings-body"></div>
+        </details>
+      </nav>
+      <section id="stage" aria-label="Panorama">
+        <div class="toolbar" role="toolbar" aria-label="Panorama tools">
+          <button id="add" type="button" aria-pressed="false">Add hotspot</button>
+          <button id="add-center" type="button">Add at centre</button>
+          <button id="start-view" type="button">Set start view</button>
+          <output id="hint"></output>
+        </div>
+        <div id="pick" class="banner" hidden>
+          <p>Look where guests should arrive, then:</p>
+          <button id="pick-use" type="button" class="primary">Use this view</button>
+          <button id="pick-cancel" type="button">Cancel</button>
+        </div>
+        <div id="viewer"></div>
+        <p id="empty" hidden>Add a scene from a 360° photo to start.</p>
+      </section>
+      <aside id="inspector" aria-labelledby="inspector-h"></aside>
+    </main>
+    <div id="errors" role="alert"></div>
+  </body>
+</html>

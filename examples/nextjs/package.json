@@ -1,0 +1,25 @@
+{
+  "name": "@panokit/example-nextjs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "<pano-tour> in a Next.js App Router page, rendered on the server",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../copy-tour.mjs public/tour && next dev",
+    "build": "node ../copy-tour.mjs public/tour && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.5.2",
+    "panokit": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "~6.0.3"
+  }
+}
