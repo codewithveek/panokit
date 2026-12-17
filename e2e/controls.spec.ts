@@ -159,9 +159,17 @@ test('keyboard: arrows look around, + zooms, Home goes back', async ({ page }) =
 });
 
 test('Tab is never captured', async ({ page }) => {
+  // Something to tab to after the viewer. Past the last element of a page, a browser with a
+  // window (Firefox on CI) moves focus into its toolbar, and the page keeps its focused element.
+  await page.evaluate(() => {
+    const b = document.createElement('button');
+    b.id = 'after';
+    b.textContent = 'After the viewer';
+    document.querySelector('#viewer')!.after(b);
+  });
   await region(page).focus();
   await page.keyboard.press('Tab');
-  await expect(region(page)).not.toBeFocused();
+  await expect(page.locator('#after')).toBeFocused();
 });
 
 test('double-click zooms in one step towards the point', async ({ page }) => {
