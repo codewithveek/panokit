@@ -85,50 +85,45 @@ export const region = (page: Page) => page.locator('#viewer [role="region"]');
 export { expect };
 
 /**
- * Mean colour of a square of the viewer, read from a real screenshot (WebGL canvases
- * cannot be read back once composited).
+ * Mean colours of squares of the viewer's canvas, centred on points given in CSS pixels.
+ *
+ * The canvas is read in the frame that draws it, before the browser presents it. A WebGL
+ * canvas without `preserveDrawingBuffer` cannot be read back after that, and WebKit's
+ * screenshots of one can show an earlier frame or nothing at all.
  */
-export async function colorAt(page: Page, x: number, y: number, r = 8): Promise<number[]> {
-  const png = await page.locator('#viewer').screenshot();
+export async function colorsAt(page: Page, points: number[][], r = 6): Promise<number[][]> {
   return page.evaluate(
-    async ({ b64, x, y, r }) => {
-      const png = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      const blob = new Blob([png], { type: 'image/png' });
-      const bmp = await createImageBitmap(blob);
-      const c = new OffscreenCanvas(bmp.width, bmp.height);
-      const g = c.getContext('2d')!;
-      g.drawImage(bmp, 0, 0);
-      const s = bmp.width / 640;
-      const d = g.getImageData((x - r) * s, (y - r) * s, 2 * r * s, 2 * r * s).data;
-      const sum = [0, 0, 0];
-      for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
-      return sum.map((v) => Math.round(v / (d.length / 4)));
-    },
-    { b64: png.toString('base64'), x, y, r },
+    ({ points, r }) =>
+      new Promise<number[][]>((resolve) => {
+        const v = window.pk.viewer;
+        const canvas = v.element.shadowRoot!.querySelector('canvas')!;
+        // setView asks for a frame. Callbacks run in the order they were asked for, so this
+        // one runs just after the viewer has drawn.
+        v.setView(v.getView());
+        requestAnimationFrame(() => {
+          const c = document.createElement('canvas');
+          c.width = canvas.width;
+          c.height = canvas.height;
+          const g = c.getContext('2d', { willReadFrequently: true })!;
+          g.drawImage(canvas, 0, 0);
+          const s = canvas.width / canvas.clientWidth;
+          resolve(
+            points.map(([x, y]) => {
+              const d = g.getImageData((x - r) * s, (y - r) * s, 2 * r * s, 2 * r * s).data;
+              const sum = [0, 0, 0];
+              for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
+              return sum.map((v) => Math.round(v / (d.length / 4)));
+            }),
+          );
+        });
+      }),
+    { points, r },
   );
 }
 
-/** Mean colours of many squares of the viewer, from one screenshot. */
-export async function colorsAt(page: Page, points: number[][], r = 6): Promise<number[][]> {
-  const png = await page.locator('#viewer').screenshot();
-  return page.evaluate(
-    async ({ b64, points, r }) => {
-      const png = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      const blob = new Blob([png], { type: 'image/png' });
-      const bmp = await createImageBitmap(blob);
-      const c = new OffscreenCanvas(bmp.width, bmp.height);
-      const g = c.getContext('2d')!;
-      g.drawImage(bmp, 0, 0);
-      const s = bmp.width / 640;
-      return points.map(([x, y]) => {
-        const d = g.getImageData((x - r) * s, (y - r) * s, 2 * r * s, 2 * r * s).data;
-        const sum = [0, 0, 0];
-        for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
-        return sum.map((v) => Math.round(v / (d.length / 4)));
-      });
-    },
-    { b64: png.toString('base64'), points, r },
-  );
+/** Mean colour of a square of the viewer's canvas. See `colorsAt`. */
+export async function colorAt(page: Page, x: number, y: number, r = 8): Promise<number[]> {
+  return (await colorsAt(page, [[x, y]], r))[0];
 }
 
 /** Which fixture face colour a mean colour is closest to. */

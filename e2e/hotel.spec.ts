@@ -258,8 +258,18 @@ test.describe('gyro', () => {
   const orient = (page: Page, alpha: number, beta = 90, gamma = 0, times = 1) =>
     page.evaluate(
       ([alpha, beta, gamma, times]) => {
-        for (let i = 0; i < times; i++)
-          dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha, beta, gamma }));
+        const make = (): Event => {
+          try {
+            return new DeviceOrientationEvent('deviceorientation', { alpha, beta, gamma });
+          } catch {
+            // WebKit has the interface but no constructor: an event with the same fields.
+            const e = new Event('deviceorientation');
+            for (const [k, value] of Object.entries({ alpha, beta, gamma }))
+              Object.defineProperty(e, k, { value });
+            return e;
+          }
+        };
+        for (let i = 0; i < times; i++) dispatchEvent(make());
       },
       [alpha, beta, gamma, times],
     );

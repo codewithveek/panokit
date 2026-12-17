@@ -185,6 +185,9 @@ test('destroy() leaves nothing behind', async ({ page }) => {
 });
 
 test('50 scene changes do not grow textures or the heap', async ({ page, browserName }) => {
+  // Fifty scene loads: with software WebGL at a pixel ratio of 2 (WebKit's desktop profile),
+  // that can take longer than the default 30 s.
+  test.slow();
   await openViewer(page);
   const change = (n: number) =>
     page.evaluate(async (n) => {

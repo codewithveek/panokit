@@ -191,10 +191,18 @@ test('a scene hotspot gets its target and an arrival view picked in that scene',
   await expect(
     page.getByRole('navigation', { name: 'Tour scenes' }).getByRole('button', { name: /^Room/ }),
   ).toHaveAttribute('aria-current', 'true');
-  // Turn the view with the keyboard, then use it.
+  // Turn the view with the keyboard, then use it. The key is held for a number of frames, not
+  // a time: the view turns each frame, and a slow machine may draw only one in 400 ms.
   await viewer(page).locator('canvas').click();
   await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(400);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let n = 0;
+        const next = () => (++n >= 10 ? resolve() : requestAnimationFrame(next));
+        requestAnimationFrame(next);
+      }),
+  );
   await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Use this view' }).click();

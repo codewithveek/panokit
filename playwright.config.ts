@@ -15,6 +15,8 @@ export default defineConfig({
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   workers: CI ? 2 : undefined,
+  // A stuck run ends with a report instead of running until the CI job is killed.
+  globalTimeout: CI ? 30 * 60_000 : 0,
   reporter: CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: 'http://localhost:4173', trace: 'off' },
   expect: {
