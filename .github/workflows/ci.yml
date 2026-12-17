@@ -88,8 +88,9 @@ jobs:
       - run: node examples/copy-tour.mjs
       - run: pnpm --filter @panokit/example-react build
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
-      # Includes the axe-core checks: no serious or critical issues.
-      - run: pnpm exec playwright test --trace off --project=${{ matrix.browser }}
+      # Includes the axe-core checks: no serious or critical issues. Firefox runs in a window on
+      # a virtual display: headless, it has no WebGL here (playwright.config.ts).
+      - run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a ' || '' }}pnpm exec playwright test --trace off --project=${{ matrix.browser }}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

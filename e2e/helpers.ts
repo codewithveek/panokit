@@ -35,7 +35,34 @@ export async function openViewer(page: Page, o: OpenOptions = {}): Promise<void>
     if (k !== 'wait' && v !== undefined && v !== false) q.set(k, v === true ? '1' : String(v));
   await page.goto('/apps/demo/test/viewer.html?' + q);
   await page.waitForFunction(() => !!window.pk);
-  if (o.wait !== false) await page.evaluate(() => window.pk.ready);
+  if (o.wait !== false) await sharp(page);
+}
+
+/**
+ * Waits until the first scene is sharp. Fails at once if the browser has no WebGL2, instead of
+ * waiting out the test's time limit.
+ */
+async function sharp(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        let done = false;
+        void window.pk.ready.then(() => {
+          done = true;
+          resolve();
+        });
+        const check = () => {
+          if (done) return;
+          const noGl = window.pk.events.some(
+            (e) =>
+              e.type === 'error' && (e.detail as { code: string }).code === 'WEBGL_UNAVAILABLE',
+          );
+          if (noGl) reject(new Error('WebGL2 is not available in this browser'));
+          else setTimeout(check, 100);
+        };
+        check();
+      }),
+  );
 }
 
 /**
@@ -49,7 +76,7 @@ export async function openElement(
 ): Promise<void> {
   await page.goto('/apps/demo/test/element.html?' + new URLSearchParams(attrs));
   await page.waitForFunction(() => !!window.pk);
-  if (wait) await page.evaluate(() => window.pk.ready);
+  if (wait) await sharp(page);
 }
 
 /** Waits until the viewer stops drawing frames. */

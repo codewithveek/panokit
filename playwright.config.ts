@@ -40,7 +40,17 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], launchOptions: { args: swiftshader } },
     },
     // The load-time test throttles with the DevTools protocol, which only Chromium has.
-    { name: 'firefox', testIgnore: [/visual\//, /perf\.spec/], use: devices['Desktop Firefox'] },
+    {
+      name: 'firefox',
+      testIgnore: [/visual\//, /perf\.spec/],
+      use: {
+        ...devices['Desktop Firefox'],
+        // Headless Firefox has no WebGL on a Linux machine without a GPU. On CI it runs in a
+        // window on a virtual display (xvfb-run), with WebGL allowed on the software renderer.
+        headless: !CI,
+        launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+      },
+    },
     { name: 'webkit', testIgnore: [/visual\//, /perf\.spec/], use: devices['Desktop Safari'] },
   ],
 });
